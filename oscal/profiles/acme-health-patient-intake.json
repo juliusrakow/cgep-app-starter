@@ -1,0 +1,27 @@
+{
+  "profile": {
+    "uuid": "bfe54836-74e7-4f17-a88c-57e50bf7c312",
+    "metadata": {
+      "title": "Acme Health Patient Intake control selection",
+      "last-modified": "2026-04-26T18:00:00.000000+00:00",
+      "version": "1.0.0",
+      "oscal-version": "1.1.3"
+    },
+    "imports": [
+      {
+        "href": "https://raw.githubusercontent.com/grcwarlock/oscal-catalog-library/refs/heads/main/soc2-oscal/catalog/catalog.json",
+        "include-controls": [
+          { "with-ids": [
+            "cc6-1",
+            "cc6-6",
+            "cc6-7",
+            "cc6-3",
+            "cc7-2",
+            "a1-2"
+          ] }
+        ]
+      }
+    ],
+    "merge": { "as-is": true }
+  }
+}

@@ -1,0 +1,543 @@
+{
+  "catalog": {
+    "uuid": "9ac91833-e37a-439e-94c3-20035d22d977",
+    "metadata": {
+      "title": "Acme Health Patient Intake control selection",
+      "last-modified": "2026-04-26T18:00:00+00:00",
+      "version": "1.0.0",
+      "oscal-version": "1.2.1",
+      "links": [
+        {
+          "href": "https://raw.githubusercontent.com/grcwarlock/oscal-catalog-library/refs/heads/main/soc2-oscal/catalog/catalog.json",
+          "rel": "resolution-source"
+        }
+      ]
+    },
+    "groups": [
+      {
+        "id": "a1",
+        "title": "Availability",
+        "controls": [
+          {
+            "id": "a1-2",
+            "title": "Environmental Protections and Recovery Infrastructure",
+            "props": [
+              {
+                "name": "label",
+                "value": "A1.2"
+              },
+              {
+                "name": "sort-id",
+                "value": "a1-2"
+              }
+            ],
+            "parts": [
+              {
+                "id": "a1-2_smt",
+                "name": "statement",
+                "prose": "The entity authorizes, designs, develops or acquires, implements, operates, approves, maintains, and monitors environmental protections, software, data back-up processes, and recovery infrastructure to meet its objectives.\n"
+              },
+              {
+                "id": "a1-2-a_guidance",
+                "name": "guidance",
+                "prose": "Implement automated backup with cross-region replication and regular recovery testing.",
+                "parts": [
+                  {
+                    "id": "a1-2-a_guidance_aws",
+                    "name": "remediation-aws",
+                    "prose": "- Create backup plan: aws backup create-backup-plan --backup-plan '{\"BackupPlanName\":\"soc2-backup\",\"Rules\":[{\"RuleName\":\"daily\",\"TargetBackupVaultName\":\"Default\",\"ScheduleExpression\":\"cron(0 5 ? * * *)\",\"StartWindowMinutes\":60,\"CompletionWindowMinutes\":180,\"Lifecycle\":{\"DeleteAfterDays\":90},\"CopyActions\":[{\"DestinationBackupVaultArn\":\"arn:aws:backup:<dr-region>:<account>:backup-vault:Default\",\"Lifecycle\":{\"DeleteAfterDays\":90}}]}]}'\n- Assign resources to backup plan: aws backup create-backup-selection --backup-plan-id <plan-id> --backup-selection '{\"SelectionName\":\"all-tagged\",\"IamRoleArn\":\"<role-arn>\",\"ListOfTags\":[{\"ConditionType\":\"STRINGEQUALS\",\"ConditionKey\":\"Backup\",\"ConditionValue\":\"true\"}]}'\n- List recovery points: aws backup list-recovery-points-by-backup-vault --backup-vault-name Default --query 'RecoveryPoints[*].[ResourceArn,CreationDate,Status]'\n- Verify RDS automated backups: aws rds describe-db-instances --query 'DBInstances[*].[DBInstanceIdentifier,BackupRetentionPeriod,MultiAZ]'"
+                  },
+                  {
+                    "id": "a1-2-a_guidance_azure",
+                    "name": "remediation-azure",
+                    "prose": "- Create Recovery Services vault: az backup vault create --name soc2-vault --resource-group <rg> --location <loc>\n- Enable VM backup: az backup protection enable-for-vm --resource-group <rg> --vault-name soc2-vault --vm <vm-name> --policy-name DefaultPolicy"
+                  },
+                  {
+                    "id": "a1-2-a_guidance_gcp",
+                    "name": "remediation-gcp",
+                    "prose": "- Create snapshot schedule: gcloud compute resource-policies create snapshot-schedule soc2-schedule --max-retention-days 90 --daily-schedule --start-time 04:00"
+                  }
+                ]
+              },
+              {
+                "id": "a1-2-a",
+                "name": "assessment-objective",
+                "props": [
+                  {
+                    "name": "evidence-type",
+                    "value": "backup_config"
+                  },
+                  {
+                    "name": "cloud-check-aws",
+                    "value": "{\"service\": \"backup\", \"method\": \"list_backup_plans\", \"assertion\": \"backup_plan_exists\"}"
+                  },
+                  {
+                    "name": "cloud-check-aws",
+                    "value": "{\"service\": \"rds\", \"method\": \"describe_db_instances\", \"assertion\": \"automated_backups_enabled\"}"
+                  },
+                  {
+                    "name": "cloud-check-azure",
+                    "value": "{\"service\": \"recoveryservices\", \"method\": \"list_vaults\", \"assertion\": \"recovery_vault_exists\"}"
+                  }
+                ],
+                "prose": "Verify backup and recovery procedures are implemented and tested"
+              },
+              {
+                "id": "a1-2-b_guidance",
+                "name": "guidance",
+                "prose": "Deploy critical systems across multiple availability zones or regions for resilience.",
+                "parts": [
+                  {
+                    "id": "a1-2-b_guidance_aws",
+                    "name": "remediation-aws",
+                    "prose": "- Check RDS Multi-AZ: aws rds describe-db-instances --query 'DBInstances[*].[DBInstanceIdentifier,MultiAZ,AvailabilityZone]'\n- Enable Multi-AZ for RDS: aws rds modify-db-instance --db-instance-identifier <db-id> --multi-az --apply-immediately\n- Check ELB cross-zone: aws elbv2 describe-load-balancers --query 'LoadBalancers[*].[LoadBalancerName,AvailabilityZones[*].ZoneName]'\n- Verify ASG spans multiple AZs: aws autoscaling describe-auto-scaling-groups --query 'AutoScalingGroups[*].[AutoScalingGroupName,AvailabilityZones]'"
+                  }
+                ]
+              },
+              {
+                "id": "a1-2-b",
+                "name": "assessment-objective",
+                "props": [
+                  {
+                    "name": "evidence-type",
+                    "value": "architecture_config"
+                  },
+                  {
+                    "name": "cloud-check-aws",
+                    "value": "{\"service\": \"rds\", \"method\": \"describe_db_instances\", \"assertion\": \"critical_databases_multi_az\"}"
+                  },
+                  {
+                    "name": "cloud-check-aws",
+                    "value": "{\"service\": \"elbv2\", \"method\": \"describe_load_balancers\", \"assertion\": \"load_balancers_multi_az\"}"
+                  }
+                ],
+                "prose": "Verify multi-AZ or multi-region deployment for critical systems"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "cc6",
+        "title": "Logical and Physical Access Controls",
+        "controls": [
+          {
+            "id": "cc6-1",
+            "title": "Logical Access Security Software, Infrastructure, and Architectures",
+            "props": [
+              {
+                "name": "label",
+                "value": "CC6.1"
+              },
+              {
+                "name": "sort-id",
+                "value": "cc6-1"
+              }
+            ],
+            "parts": [
+              {
+                "id": "cc6-1_smt",
+                "name": "statement",
+                "prose": "The entity implements logical access security software, infrastructure, and architectures over protected information assets to protect them from security events to meet the entity's objectives.\n"
+              },
+              {
+                "id": "cc6-1-a_guidance",
+                "name": "guidance",
+                "prose": "Implement centralized identity management with SSO and federated access.",
+                "parts": [
+                  {
+                    "id": "cc6-1-a_guidance_aws",
+                    "name": "remediation-aws",
+                    "prose": "- Enable AWS IAM Identity Center (SSO): aws sso-admin list-instances\n- List permission sets: aws sso-admin list-permission-sets --instance-arn <instance-arn>\n- Verify SAML providers: aws iam list-saml-providers\n- Ensure no console passwords for service accounts: aws iam get-credential-report"
+                  },
+                  {
+                    "id": "cc6-1-a_guidance_azure",
+                    "name": "remediation-azure",
+                    "prose": "- Verify Entra ID SSO apps: az ad app list --query '[].{Name:displayName,SignOnUrl:web.homePageUrl}'\n- List conditional access policies: az rest --method get --url 'https://graph.microsoft.com/v1.0/identity/conditionalAccess/policies'"
+                  },
+                  {
+                    "id": "cc6-1-a_guidance_gcp",
+                    "name": "remediation-gcp",
+                    "prose": "- List identity-aware proxy settings: gcloud iap web get-iam-policy\n- Verify workspace SSO: gcloud identity groups list"
+                  }
+                ]
+              },
+              {
+                "id": "cc6-1-a",
+                "name": "assessment-objective",
+                "props": [
+                  {
+                    "name": "evidence-type",
+                    "value": "iam_policy"
+                  },
+                  {
+                    "name": "cloud-check-aws",
+                    "value": "{\"service\": \"sso-admin\", \"method\": \"list_instances\", \"assertion\": \"sso_instance_configured\"}"
+                  },
+                  {
+                    "name": "cloud-check-aws",
+                    "value": "{\"service\": \"iam\", \"method\": \"list_saml_providers\", \"assertion\": \"identity_federation_configured\"}"
+                  },
+                  {
+                    "name": "cloud-check-azure",
+                    "value": "{\"service\": \"entra_id\", \"method\": \"list_applications\", \"assertion\": \"sso_configured\"}"
+                  },
+                  {
+                    "name": "cloud-check-gcp",
+                    "value": "{\"service\": \"iap\", \"method\": \"list_tunnel_instances\", \"assertion\": \"identity_aware_proxy_enabled\"}"
+                  }
+                ],
+                "prose": "Verify identity provider and SSO are configured for centralized authentication"
+              },
+              {
+                "id": "cc6-1-b_guidance",
+                "name": "guidance",
+                "prose": "Enforce MFA for all IAM users and console access.",
+                "parts": [
+                  {
+                    "id": "cc6-1-b_guidance_aws",
+                    "name": "remediation-aws",
+                    "prose": "- Generate credential report: aws iam generate-credential-report && sleep 5 && aws iam get-credential-report --output text --query Content | base64 -d\n- Identify users without MFA and enable it: aws iam create-virtual-mfa-device --virtual-mfa-device-name <user>-mfa --outfile qr.png --bootstrap-method QRCodePNG\n- Enable MFA device: aws iam enable-mfa-device --user-name <user> --serial-number <mfa-arn> --authentication-code1 <code1> --authentication-code2 <code2>\n- Create Config rule: aws configservice put-config-rule --config-rule '{\"ConfigRuleName\":\"iam-user-mfa-enabled\",\"Source\":{\"Owner\":\"AWS\",\"SourceIdentifier\":\"IAM_USER_MFA_ENABLED\"}}'"
+                  }
+                ]
+              },
+              {
+                "id": "cc6-1-b",
+                "name": "assessment-objective",
+                "props": [
+                  {
+                    "name": "evidence-type",
+                    "value": "iam_policy"
+                  },
+                  {
+                    "name": "cloud-check-aws",
+                    "value": "{\"service\": \"iam\", \"method\": \"get_credential_report\", \"assertion\": \"all_users_have_mfa\"}"
+                  },
+                  {
+                    "name": "cloud-check-aws",
+                    "value": "{\"service\": \"iam\", \"method\": \"get_account_summary\", \"assertion\": \"no_root_access_keys\"}"
+                  }
+                ],
+                "prose": "Verify MFA is enforced for all user access"
+              }
+            ]
+          },
+          {
+            "id": "cc6-3",
+            "title": "Role-Based Access and Least Privilege",
+            "props": [
+              {
+                "name": "label",
+                "value": "CC6.3"
+              },
+              {
+                "name": "sort-id",
+                "value": "cc6-3"
+              }
+            ],
+            "parts": [
+              {
+                "id": "cc6-3_smt",
+                "name": "statement",
+                "prose": "The entity authorizes, modifies, or removes access to data, software, functions, and other protected information assets based on roles, responsibilities, or the system design and changes, giving consideration to the concepts of least privilege and segregation of duties.\n"
+              },
+              {
+                "id": "cc6-3-a_guidance",
+                "name": "guidance",
+                "prose": "Implement RBAC using IAM groups and roles instead of direct user policy attachments.",
+                "parts": [
+                  {
+                    "id": "cc6-3-a_guidance_aws",
+                    "name": "remediation-aws",
+                    "prose": "- Identify users with inline or directly attached policies: aws iam list-users --query 'Users[*].UserName' --output text | xargs -I{} sh -c 'echo \"User: {}\"; aws iam list-user-policies --user-name {}; aws iam list-attached-user-policies --user-name {}'\n- Create IAM groups for roles: aws iam create-group --group-name Developers && aws iam create-group --group-name Operators && aws iam create-group --group-name ReadOnly\n- Attach scoped policies to groups: aws iam attach-group-policy --group-name ReadOnly --policy-arn arn:aws:iam::aws:policy/ReadOnlyAccess\n- Move users from direct policies to groups: aws iam add-user-to-group --user-name <user> --group-name <group>\n- Use IAM Access Analyzer to generate least-privilege policies: aws accessanalyzer start-policy-generation --policy-generation-details '{\"principalArn\":\"<user-arn>\"}'"
+                  }
+                ]
+              },
+              {
+                "id": "cc6-3-a",
+                "name": "assessment-objective",
+                "props": [
+                  {
+                    "name": "evidence-type",
+                    "value": "iam_roles"
+                  },
+                  {
+                    "name": "cloud-check-aws",
+                    "value": "{\"service\": \"iam\", \"method\": \"list_users\", \"assertion\": \"no_direct_user_policies\"}"
+                  },
+                  {
+                    "name": "cloud-check-aws",
+                    "value": "{\"service\": \"iam\", \"method\": \"list_groups\", \"assertion\": \"rbac_groups_defined\"}"
+                  }
+                ],
+                "prose": "Verify role-based access control (RBAC) is implemented"
+              },
+              {
+                "id": "cc6-3-b_guidance",
+                "name": "guidance",
+                "prose": "Enforce segregation of duties by separating admin, developer, and audit roles.",
+                "parts": [
+                  {
+                    "id": "cc6-3-b_guidance_aws",
+                    "name": "remediation-aws",
+                    "prose": "- Verify no user has both admin and audit roles: aws iam list-groups-for-user --user-name <user>\n- Create SCP to prevent role conflicts: aws organizations create-policy --name sod-policy --type SERVICE_CONTROL_POLICY --content <policy-json>\n- Use permission boundaries: aws iam put-user-permissions-boundary --user-name <user> --permissions-boundary arn:aws:iam::<account>:policy/DeveloperBoundary"
+                  }
+                ]
+              },
+              {
+                "id": "cc6-3-b",
+                "name": "assessment-objective",
+                "props": [
+                  {
+                    "name": "evidence-type",
+                    "value": "iam_policy"
+                  },
+                  {
+                    "name": "cloud-check-aws",
+                    "value": "{\"service\": \"iam\", \"method\": \"list_users\", \"assertion\": \"segregation_of_duties_enforced\"}"
+                  }
+                ],
+                "prose": "Verify segregation of duties is enforced for critical functions"
+              }
+            ]
+          },
+          {
+            "id": "cc6-6",
+            "title": "Security Measures Against Threats Outside System Boundaries",
+            "props": [
+              {
+                "name": "label",
+                "value": "CC6.6"
+              },
+              {
+                "name": "sort-id",
+                "value": "cc6-6"
+              }
+            ],
+            "parts": [
+              {
+                "id": "cc6-6_smt",
+                "name": "statement",
+                "prose": "The entity implements logical access security measures to protect against threats from sources outside its system boundaries, including firewalls, intrusion detection, and DDoS protection.\n"
+              },
+              {
+                "id": "cc6-6-a_guidance",
+                "name": "guidance",
+                "prose": "Implement WAF, Shield, and network firewalls to protect against external threats.",
+                "parts": [
+                  {
+                    "id": "cc6-6-a_guidance_aws",
+                    "name": "remediation-aws",
+                    "prose": "- List WAF web ACLs: aws wafv2 list-web-acls --scope REGIONAL\n- Create WAF web ACL: aws wafv2 create-web-acl --name soc2-waf --scope REGIONAL --default-action '{\"Block\":{}}' --visibility-config '{\"SampledRequestsEnabled\":true,\"CloudWatchMetricsEnabled\":true,\"MetricName\":\"soc2-waf\"}' --rules '[]'\n- Enable Shield Advanced: aws shield create-subscription\n- Enable GuardDuty: aws guardduty create-detector --enable\n- Check for open security groups: aws ec2 describe-security-groups --filters Name=ip-permission.cidr,Values=0.0.0.0/0 --query 'SecurityGroups[*].[GroupId,GroupName]'"
+                  },
+                  {
+                    "id": "cc6-6-a_guidance_azure",
+                    "name": "remediation-azure",
+                    "prose": "- List WAF policies: az network application-gateway waf-policy list\n- Enable DDoS protection: az network ddos-protection create --name ddos-plan --resource-group <rg>"
+                  },
+                  {
+                    "id": "cc6-6-a_guidance_gcp",
+                    "name": "remediation-gcp",
+                    "prose": "- List Cloud Armor policies: gcloud compute security-policies list\n- Create security policy: gcloud compute security-policies create soc2-policy"
+                  }
+                ]
+              },
+              {
+                "id": "cc6-6-a",
+                "name": "assessment-objective",
+                "props": [
+                  {
+                    "name": "evidence-type",
+                    "value": "network_config"
+                  },
+                  {
+                    "name": "cloud-check-aws",
+                    "value": "{\"service\": \"wafv2\", \"method\": \"list_web_acls\", \"assertion\": \"waf_web_acl_configured\"}"
+                  },
+                  {
+                    "name": "cloud-check-aws",
+                    "value": "{\"service\": \"shield\", \"method\": \"describe_subscription\", \"assertion\": \"shield_advanced_enabled\"}"
+                  },
+                  {
+                    "name": "cloud-check-aws",
+                    "value": "{\"service\": \"ec2\", \"method\": \"describe_security_groups\", \"assertion\": \"no_unrestricted_ingress\"}"
+                  }
+                ],
+                "prose": "Verify network perimeter security controls are implemented"
+              },
+              {
+                "id": "cc6-6-b_guidance",
+                "name": "guidance",
+                "prose": "Enable GuardDuty and Network Firewall for intrusion detection and prevention.",
+                "parts": [
+                  {
+                    "id": "cc6-6-b_guidance_aws",
+                    "name": "remediation-aws",
+                    "prose": "- Verify GuardDuty is enabled: aws guardduty list-detectors\n- Check GuardDuty findings: aws guardduty list-findings --detector-id <detector-id> --finding-criteria '{\"Criterion\":{\"severity\":{\"Gte\":7}}}'\n- Create Network Firewall: aws network-firewall create-firewall --firewall-name soc2-firewall --vpc-id <vpc-id> --subnet-mappings '[{\"SubnetId\":\"<subnet-id>\"}]' --firewall-policy-arn <policy-arn>"
+                  }
+                ]
+              },
+              {
+                "id": "cc6-6-b",
+                "name": "assessment-objective",
+                "props": [
+                  {
+                    "name": "evidence-type",
+                    "value": "network_config"
+                  },
+                  {
+                    "name": "cloud-check-aws",
+                    "value": "{\"service\": \"guardduty\", \"method\": \"list_detectors\", \"assertion\": \"guardduty_enabled\"}"
+                  },
+                  {
+                    "name": "cloud-check-aws",
+                    "value": "{\"service\": \"network-firewall\", \"method\": \"list_firewalls\", \"assertion\": \"network_firewall_deployed\"}"
+                  }
+                ],
+                "prose": "Verify intrusion detection and prevention systems are active"
+              }
+            ]
+          },
+          {
+            "id": "cc6-7",
+            "title": "Restrict Data Transmission, Movement, and Removal",
+            "props": [
+              {
+                "name": "label",
+                "value": "CC6.7"
+              },
+              {
+                "name": "sort-id",
+                "value": "cc6-7"
+              }
+            ],
+            "parts": [
+              {
+                "id": "cc6-7_smt",
+                "name": "statement",
+                "prose": "The entity restricts the transmission, movement, and removal of information to authorized internal and external users and processes, and protects it during transmission to meet the entity's objectives.\n"
+              },
+              {
+                "id": "cc6-7-a_guidance",
+                "name": "guidance",
+                "prose": "Enforce TLS/SSL for all data in transit using ACM certificates and security policies.",
+                "parts": [
+                  {
+                    "id": "cc6-7-a_guidance_aws",
+                    "name": "remediation-aws",
+                    "prose": "- List ACM certificates: aws acm list-certificates --query 'CertificateSummaryList[*].[DomainName,Status]'\n- Verify ALB uses HTTPS: aws elbv2 describe-listeners --load-balancer-arn <alb-arn> --query 'Listeners[*].[Protocol,SslPolicy]'\n- Enforce S3 bucket policy requiring TLS: aws s3api put-bucket-policy --bucket <bucket> --policy '{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Deny\",\"Principal\":\"*\",\"Action\":\"s3:*\",\"Resource\":[\"arn:aws:s3:::<bucket>\",\"arn:aws:s3:::<bucket>/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}}]}'\n- Create Config rule: aws configservice put-config-rule --config-rule '{\"ConfigRuleName\":\"s3-bucket-ssl-requests-only\",\"Source\":{\"Owner\":\"AWS\",\"SourceIdentifier\":\"S3_BUCKET_SSL_REQUESTS_ONLY\"}}'"
+                  }
+                ]
+              },
+              {
+                "id": "cc6-7-a",
+                "name": "assessment-objective",
+                "props": [
+                  {
+                    "name": "evidence-type",
+                    "value": "encryption_config"
+                  },
+                  {
+                    "name": "cloud-check-aws",
+                    "value": "{\"service\": \"elbv2\", \"method\": \"describe_listeners\", \"assertion\": \"all_listeners_use_https\"}"
+                  },
+                  {
+                    "name": "cloud-check-aws",
+                    "value": "{\"service\": \"s3\", \"method\": \"get_bucket_policy\", \"assertion\": \"ssl_required_on_all_buckets\"}"
+                  }
+                ],
+                "prose": "Verify encryption in transit is enforced for all data transmissions"
+              },
+              {
+                "id": "cc6-7-b_guidance",
+                "name": "guidance",
+                "prose": "Implement DLP controls using Macie, S3 Block Public Access, and VPC endpoints.",
+                "parts": [
+                  {
+                    "id": "cc6-7-b_guidance_aws",
+                    "name": "remediation-aws",
+                    "prose": "- Enable Macie: aws macie2 enable-macie\n- Create Macie classification job: aws macie2 create-classification-job --job-type SCHEDULED --s3-job-definition '{\"bucketDefinitions\":[{\"accountId\":\"<account-id>\",\"buckets\":[\"<bucket>\"]}]}' --schedule-frequency-expression 'cron(0 12 ? * MON *)' --name sensitive-data-scan\n- Enable S3 Block Public Access: aws s3control put-public-access-block --account-id <account-id> --public-access-block-configuration BlockPublicAcls=true,IgnorePublicAcls=true,BlockPublicPolicy=true,RestrictPublicBuckets=true\n- Create VPC endpoint for S3: aws ec2 create-vpc-endpoint --vpc-id <vpc-id> --service-name com.amazonaws.<region>.s3 --route-table-ids <rtb-id>"
+                  }
+                ]
+              },
+              {
+                "id": "cc6-7-b",
+                "name": "assessment-objective",
+                "props": [
+                  {
+                    "name": "evidence-type",
+                    "value": "dlp_config"
+                  },
+                  {
+                    "name": "cloud-check-aws",
+                    "value": "{\"service\": \"macie2\", \"method\": \"get_macie_session\", \"assertion\": \"macie_enabled\"}"
+                  },
+                  {
+                    "name": "cloud-check-aws",
+                    "value": "{\"service\": \"s3control\", \"method\": \"get_public_access_block\", \"assertion\": \"public_access_blocked\"}"
+                  }
+                ],
+                "prose": "Verify data loss prevention controls restrict unauthorized data movement"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "cc7",
+        "title": "System Operations",
+        "controls": [
+          {
+            "id": "cc7-2",
+            "title": "Monitoring System Components for Anomalous Behavior",
+            "props": [
+              {
+                "name": "label",
+                "value": "CC7.2"
+              },
+              {
+                "name": "sort-id",
+                "value": "cc7-2"
+              }
+            ],
+            "parts": [
+              {
+                "id": "cc7-2_smt",
+                "name": "statement",
+                "prose": "The entity monitors system components and the operation of those components for anomalies that are indicative of malicious acts, natural disasters, and errors affecting the entity's ability to meet its objectives.\n"
+              },
+              {
+                "id": "cc7-2-a_guidance",
+                "name": "guidance",
+                "prose": "Enable anomaly detection using CloudWatch Anomaly Detection and GuardDuty.",
+                "parts": [
+                  {
+                    "id": "cc7-2-a_guidance_aws",
+                    "name": "remediation-aws",
+                    "prose": "- Enable CloudWatch anomaly detection: aws cloudwatch put-anomaly-detector --namespace AWS/EC2 --metric-name CPUUtilization --stat Average\n- Create anomaly alarm: aws cloudwatch put-metric-alarm --alarm-name cpu-anomaly --namespace AWS/EC2 --metric-name CPUUtilization --threshold-metric-id ad1 --comparison-operator LessThanLowerOrGreaterThanUpperThreshold --evaluation-periods 3 --alarm-actions <sns-arn> --metrics '[{\"Id\":\"m1\",\"MetricStat\":{\"Metric\":{\"Namespace\":\"AWS/EC2\",\"MetricName\":\"CPUUtilization\"},\"Period\":300,\"Stat\":\"Average\"}},{\"Id\":\"ad1\",\"Expression\":\"ANOMALY_DETECTION_BAND(m1,2)\"}]'\n- Review GuardDuty anomaly findings: aws guardduty list-findings --detector-id <id> --finding-criteria '{\"Criterion\":{\"type\":{\"Eq\":[\"UnauthorizedAccess:IAMUser/InstanceCredentialExfiltration.OutsideAWS\"]}}}'"
+                  }
+                ]
+              },
+              {
+                "id": "cc7-2-a",
+                "name": "assessment-objective",
+                "props": [
+                  {
+                    "name": "evidence-type",
+                    "value": "monitoring_config"
+                  },
+                  {
+                    "name": "cloud-check-aws",
+                    "value": "{\"service\": \"cloudwatch\", \"method\": \"describe_anomaly_detectors\", \"assertion\": \"anomaly_detection_configured\"}"
+                  }
+                ],
+                "prose": "Verify anomaly detection is enabled for system components"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "back-matter": {}
+  }
+}

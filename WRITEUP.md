@@ -1,24 +1,88 @@
 # Acme Health: GRC Engineering Capstone Write-up
 
 ## Primary framework
-[Name your framework in the first paragraph. Three sentences on why it fits
-this telehealth system better than the other two.]
+
+SOC 2 is used as the primary framework, for these reasons:
+
+- Acme Health's platform is software as a service, which fits well into SOC 2's model.
+- Enterprise customers are already asking for it. Achieving SOC 2 first before extending to other frameworks demonstrates business alignment.
+- Out of the three frameworks, it is the one this GRC engineer most familiar with, resulting in higher implementation speed and greater effectiveness.
+
+## Project plan
+
+- [x] Orientation
+- [x] New AWS account
+- [ ] Deploy and test
+- [x] Design decisions
+- [ ] GRC basics
+    - [ ] Control selection (OSCAL)
+    - [ ] Policy suite scaffolding
+    - [ ] Evidence bucket
+    - [ ] Pipeline with plan, policy-check, apply-on-merge, sign, upload
+    - [ ] Verify an evidence bundle
+- [ ] Per gap: Automated control assessment
+    - [ ] Policy defined
+    - [ ] Policy tested (passing and failing tests)
+    - [ ] Policy generates warning
+    - [ ] Status update in writeup
+- [ ] Per gap: Fix it
+    - [ ] Switch policy to error 
+    - [ ] Terraform change
+    - [ ] Evidence link in OSCAL
+    - [ ] Status update in OSCAL
+    - [ ] Status update in writeup
+- [ ] Finish writeup
+- [ ] Update readme
+- [ ] Double-check against submission checklist
 
 ## Control coverage
-[For each gap from GAPS.md: which control it maps to, and whether you closed
-it in Terraform, enforced it in policy, or both. A table works well here.]
+
+The following gaps were identified in the past. Here is their status and where they are fixed:
+
+| ID | Gap | Where | Relevant SOC 2 control | Status (todo/warn/closed) | Fixed in (Terraform/Rego/organisational) |
+|---|---|---|---|---|---|
+| GAP-01 | S3 uploads bucket relies on AWS-managed SSE-S3 (the 2023 default) instead of SSE-KMS with a customer CMK. PHI keys are not under customer custody. | `aws_s3_bucket.uploads` | CC6.1 *Logical access security measures* | <mark>todo</mark> | — |
+| GAP-02 | DynamoDB submissions table uses the AWS-owned default encryption key, not a CMK you control. | `aws_dynamodb_table.intake` | CC6.1 *Logical access security measures* | <mark>todo</mark> | — |
+| GAP-03 | S3 uploads bucket has no policy denying non-TLS requests (no `aws:SecureTransport` deny). | `aws_s3_bucket.uploads` | CC6.7 *Data transmission protected* | <mark>todo</mark> | — |
+| GAP-04 | S3 uploads bucket has no versioning. PHI overwrites are unrecoverable. | `aws_s3_bucket.uploads` | A1.2 *Environmental threats managed; backups tested* | <mark>todo</mark> | — |
+| GAP-05 | Lambda runs in the default Lambda environment, not in the VPC the starter provisions. | `aws_lambda_function.intake` | CC6.6 *Logical access restricted from threats* | <mark>todo</mark> | — |
+| GAP-06 | No reserved concurrency, no DLQ, no X-Ray. | `aws_lambda_function.intake` | CC7.2 *Monitoring for security events* | <mark>todo</mark> | — |
+| GAP-07 | Lambda IAM role has `dynamodb:*` and `s3:*` on the workload resources. Wildly over-broad. | `aws_iam_role_policy.lambda_inline` | CC6.3 *Termination / role change access removal* | <mark>todo</mark> | — |
+| GAP-08 | API Gateway has no access logging, no throttling, no WAF. | `aws_apigatewayv2_stage.default` | CC7.2 *Monitoring for security events* | <mark>todo</mark> | — |
 
 ## Design decisions
-[Walk each decision from the brief: region, Object Lock mode, apply-on-merge
-vs manual gate, single vs separate account, Terraform-vs-policy split.
-For each, state what you chose and the trade-off you accepted.]
+
+Decision points, decisions made, and justifications.
+
+### AWS region: `us-east-1`
+
+Acme Health is US-based and processes healthcare data of US patients. The organisation is also pursuing US federal pilots, further motivating US-based operations. Within the US, `us-east-1` is chosen as the de-facto default region. Multi-region operation is out of scope for this project.
+
+### Object Lock mode: `GOVERNANCE`
+
+Soft-locking records in Governance mode is sufficient for this project. Deletion of locked records is only possible with special permission (`s3:BypassGovernanceRetention`) and is logged.
+
+As the intake currently has no authentication, records can be inserted by anyone. A deletion option is necessary to clean up spurious records until intake authentication is implemented. Hard-locking records in Compliance mode would block that.
+
+### Apply on merge (not after a manual approval gate)
+
+Applying changes on merge is sufficient for the deployment workflow. Merging a change is already an active decision, giving developers control over when a change is merged. Four-eyes-approval of merge requests for non-emergency changes is assumed to be implemented a real deployment, giving control over what changes are merged.
+
+### Single account (no separate evidence-vault account)
+
+Having the intake workload and the evidence repository in one account is sufficient in this scenario. Access is controlled via IAM regardless of which accounts are used. Migrating to separate accounts is reserved as an option for when more workloads or administrators are added.
+
+### <mark>Which gaps to close in Terraform versus enforce only in policy.</mark>
 
 ## How the pipeline produces evidence
-[Trace one run end to end: PR opened → gate → apply → sign → vault.
-Name the run ID an assessor can verify.]
+<mark>Trace one run end to end: PR opened → gate → apply → sign → vault.
+Name the run ID an assessor can verify.</mark>
 
 ## Trade-offs and what I'd do with another sprint
-[Be specific and honest. This section earns more than a padded "everything works."]
+<mark>[Be specific and honest. This section earns more than a padded "everything works."]
 
 ## What I didn't get to
-[Name it plainly. This costs nothing and signals judgment.]
+
+<mark>[Name it plainly. This costs nothing and signals judgment.]</mark>
+
+<mark>- Patient data lifecycle, esp. retention, export for data subject access requests</mark>

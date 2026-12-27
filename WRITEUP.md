@@ -12,7 +12,7 @@ SOC 2 is used as the primary framework, for these reasons:
 
 - [x] Orientation
 - [x] New AWS account
-- [ ] Deploy and test
+- [x] Deploy and test
 - [x] Design decisions
 - [ ] GRC basics
     - [ ] Control selection (OSCAL)

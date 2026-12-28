@@ -1,0 +1,83 @@
+{
+  "component-definition": {
+    "uuid": "de523807-6f01-4c0a-bfbb-1a1fbb03185c",
+    "metadata": {
+      "title": "Patient intake",
+      "last-modified": "2026-04-26T18:00:00.000000+00:00",
+      "version": "1.0.0",
+      "oscal-version": "1.1.3",
+      "parties": [
+        {
+          "uuid": "5b89d5ee-91e3-4d63-9d45-9995956648e3",
+          "type": "organization",
+          "name": "Acme Health"
+        }
+      ]
+    },
+    "components": [
+      {
+        "uuid": "b5d6dd63-fbf7-4b03-9bf7-990397bca493",
+        "type": "network",
+        "title": "Virtual Private Cloud",
+        "description": "`aws_vpc.main`, `aws_subnet.public`, ``aws_subnet.private in `main.tf`",
+        "responsible-roles": [
+          { "role-id": "provider", "party-uuids": ["5b89d5ee-91e3-4d63-9d45-9995956648e3"] }
+        ]
+      },
+      {
+        "uuid": "cd07e91a-5ebc-47f8-b74b-6c868c770965",
+        "type": "interconnection",
+        "title": "Internet access to patient intake ",
+        "description": "`aws_internet_gateway.main`, `aws_route_table.public`, `aws_route_table_association.public` in `main.tf`",
+        "responsible-roles": [
+          { "role-id": "provider", "party-uuids": ["5b89d5ee-91e3-4d63-9d45-9995956648e3"] }
+        ]
+      },
+      {
+        "uuid": "2d7e0d50-aaf7-4f76-921a-a5c5e885c525",
+        "type": "software",
+        "title": "Patient intake table",
+        "description": "`aws_dynamodb_table.intake` in `main.tf`",
+        "responsible-roles": [
+          { "role-id": "provider", "party-uuids": ["5b89d5ee-91e3-4d63-9d45-9995956648e3"] }
+        ]
+      },
+      {
+        "uuid": "6429712e-7e0b-49e3-8869-56862de34b8d",
+        "type": "software",
+        "title": "Patient intake attachments",
+        "description": "`aws_s3_bucket.uploads` in `main.tf`",
+        "responsible-roles": [
+          { "role-id": "provider", "party-uuids": ["5b89d5ee-91e3-4d63-9d45-9995956648e3"] }
+        ]
+      },
+      {
+        "uuid": "c449935c-5598-431e-89cb-97cf1dd64fa6",
+        "type": "permission",
+        "title": "Lambda access to patient intake table and attachment bucket",
+        "description": "`aws_iam_role.lambda`, `aws_iam_role_policy_attachment.lambda_basic`, `aws_iam_role_policy.lambda_inline` in `main.tf`",
+        "responsible-roles": [
+          { "role-id": "provider", "party-uuids": ["5b89d5ee-91e3-4d63-9d45-9995956648e3"] }
+        ]
+      },
+      {
+        "uuid": "bd795288-2d5d-4b1c-b68c-d68306bdf742",
+        "type": "software",
+        "title": "Patient intake handler",
+        "description": "`aws_lambda_function.intake` in `main.tf`",
+        "responsible-roles": [
+          { "role-id": "provider", "party-uuids": ["5b89d5ee-91e3-4d63-9d45-9995956648e3"] }
+        ]
+      },
+      {
+        "uuid": "28669e3b-9c04-4820-b09b-97880e338e9f",
+        "type": "software",
+        "title": "API gateway",
+        "description": "`aws_apigatewayv2_api.intake`, `aws_apigatewayv2_integration.lambda`, `aws_apigatewayv2_route.intake`, `aws_apigatewayv2_stage.default`, `aws_lambda_permission.apigw` in `main.tf`",
+        "responsible-roles": [
+          { "role-id": "provider", "party-uuids": ["5b89d5ee-91e3-4d63-9d45-9995956648e3"] }
+        ]
+      }
+    ]
+  }
+}

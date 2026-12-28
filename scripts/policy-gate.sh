@@ -6,7 +6,7 @@ set -euo pipefail
 
 POLICY_DIR="policies"
 WORKSPACE=""
-EVIDENCE_DIR="evidence/lab-3-4"
+EVIDENCE_DIR="evidence"
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -27,13 +27,12 @@ EXIT=0
 {
   echo "["
   FIRST=1
-  # AWS namespaces only. Including a GCP namespace here would "pass" with zero
-  # coverage on an AWS plan — the exact empty-pass lesson from Step 3.
-  for ns in compliance.sc28_aws compliance.ac3_aws compliance.cm6_aws ; do
+  for policy in policies/*.rego ; do
+    namespace=$(basename "$policy" .rego)
     [[ $FIRST -eq 1 ]] && FIRST=0 || printf ","
     # Capture JSON even when conftest exits non-zero; use that exit code for the gate.
     set +e
-    OUT=$(conftest test --policy "$POLICY_DIR" --namespace "$ns" --output=json "$WORKSPACE/plan.json")
+    OUT=$(conftest test --policy "$POLICY_DIR" --namespace "compliance.$namespace" --output=json "$WORKSPACE/plan.json")
     STATUS=$?
     set -e
     [[ $STATUS -eq 0 ]] || EXIT=1

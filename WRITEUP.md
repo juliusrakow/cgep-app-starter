@@ -32,6 +32,7 @@ SOC 2 is used as the primary framework, for these reasons:
     - [ ] Evidence link in OSCAL
     - [ ] Status update in OSCAL
     - [ ] Status update in writeup
+- [ ] Reenable tfsec errors
 - [ ] Finish writeup
 - [ ] Update readme
 - [ ] Double-check against submission checklist

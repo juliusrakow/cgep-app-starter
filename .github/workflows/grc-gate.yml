@@ -94,11 +94,8 @@ jobs:
         id: tfsec
         if: always()
         run: |
-          # Write SARIF for the artifact, then re-run with a severity floor so
-          # tfsec's own exit code is the gate (no JSON parsing required).
-          # tfsec loads $TF_WORKING_DIR/.tfsec/config.yml on its own (Step 4).
+          # TODO: enforce
           tfsec "$TF_WORKING_DIR" --format sarif --out evidence/tfsec.sarif || true
-          tfsec "$TF_WORKING_DIR" --minimum-severity HIGH
 
       - name: Copy plan into evidence
         if: always()

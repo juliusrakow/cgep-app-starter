@@ -37,7 +37,7 @@ plan_valid_tag_passes := {
     }
   }
 }
-test_valid_tag_passes if { count(oscal_tag.deny) == 0 with input as object.union(plan_valid_tag_passes, oscal) }
+test_valid_tag_passes if { count(oscal_tag.warn) == 0 with input as object.union(plan_valid_tag_passes, oscal) }
 
 plan_no_tag_fails := {
   "planned_values": {
@@ -55,7 +55,7 @@ plan_no_tag_fails := {
     }
   }
 }
-test_no_tag_fails if { some msg in oscal_tag.deny with input as object.union(plan_no_tag_fails, oscal) }
+test_no_tag_fails if { some msg in oscal_tag.warn with input as object.union(plan_no_tag_fails, oscal) }
 
 plan_unknown_id_fails := {
   "planned_values": {
@@ -74,4 +74,4 @@ plan_unknown_id_fails := {
     }
   }
 }
-test_unknown_id_fails if { some msg in oscal_tag.deny with input as object.union(plan_unknown_id_fails, oscal) }
+test_unknown_id_fails if { some msg in oscal_tag.warn with input as object.union(plan_unknown_id_fails, oscal) }

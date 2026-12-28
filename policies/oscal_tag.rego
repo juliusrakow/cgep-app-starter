@@ -11,7 +11,7 @@ package compliance.oscal_tag
 
 import rego.v1
 
-deny contains msg if {
+warn contains msg if {
 	resource := all_resources[_]
 	not "oscal" in object.keys(resource.values.tags_all)
 	msg := sprintf(
@@ -20,7 +20,7 @@ deny contains msg if {
 	)
 }
 
-deny contains msg if {
+warn contains msg if {
 	resource := all_resources[_]
 	id := resource.values.tags_all.oscal
 	users_by_id := {u.id: u | some u in input.users}

@@ -18,7 +18,7 @@ SOC 2 is used as the primary framework, for these reasons:
     - [x] Control selection (OSCAL)
     - [x] OSCAL component
     - [x] Policy suite scaffolding
-    - [ ] Evidence bucket
+    - [x] Evidence bucket
     - [ ] Pipeline with plan, policy-check, apply-on-merge, sign, upload
     - [ ] Verify an evidence bundle
 - [ ] Per gap: Automated control assessment

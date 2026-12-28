@@ -51,6 +51,14 @@ jobs:
         with:
           cosign-release: 'v2.2.4'
 
+      - name: Install OPA
+        uses: open-policy-agent/setup-opa@v2
+        with:
+          version: latest
+
+      - name: Test policies
+        run: opa test -v policies/
+
       - name: Terraform plan
         working-directory: ${{ env.TF_WORKING_DIR }}
         run: |

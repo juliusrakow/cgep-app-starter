@@ -12,7 +12,7 @@ permissions:
 
 env:
   AWS_REGION: eu-west-2
-  TF_WORKING_DIR: terraform/primitives/compliant-s3
+  TF_WORKING_DIR: terraform
 
 jobs:
   grc-gate:
@@ -52,25 +52,22 @@ jobs:
         run: |
           terraform init -input=false
           terraform validate
-          # Same vars as Lab 2.3 / 3.4. -input=false means missing vars fail the job
-          # instead of hanging on an interactive prompt the runner can't answer.
-          terraform plan -out=tfplan -input=false -no-color \
-            -var="project_name=cgep-lab" -var="environment=dev" | tee plan.txt
+          terraform plan -out=tfplan -input=false -no-color | tee plan.txt
           terraform show -json tfplan > plan.json
 
       - name: Conftest policy gate
         id: conftest
         run: |
-          mkdir -p evidence/lab-4-3
+          mkdir -p evidence
           EXIT=0
           {
             echo "["
             FIRST=1
-            # AWS namespaces only (same set as scripts/policy-gate.sh from Lab 3.4).
-            for ns in compliance.sc28_aws compliance.ac3_aws compliance.cm6_aws ; do
+            for policy in policies/*.rego ; do
+              namespace=$(basename "$policy" .rego)
               [[ $FIRST -eq 1 ]] && FIRST=0 || printf ","
               set +e
-              OUT=$(conftest test --policy policies --namespace "$ns" --output=json "$TF_WORKING_DIR/plan.json")
+              OUT=$(conftest test --policy policies --namespace "compliance.$namespace" --output=json "$TF_WORKING_DIR/plan.json")
               STATUS=$?
               set -e
               [[ $STATUS -eq 0 ]] || EXIT=1
@@ -78,7 +75,7 @@ jobs:
             done
             echo
             echo "]"
-          } > evidence/lab-4-3/conftest-results.json
+          } > evidence/conftest-results.json
           if [[ $EXIT -eq 0 ]]; then echo "conftest: PASS"; else echo "conftest: FAIL"; exit 1; fi
 
       - name: tfsec scan
@@ -88,15 +85,14 @@ jobs:
           # Write SARIF for the artifact, then re-run with a severity floor so
           # tfsec's own exit code is the gate (no JSON parsing required).
           # tfsec loads $TF_WORKING_DIR/.tfsec/config.yml on its own (Step 4).
-          # That file excludes aws-s3-encryption-customer-key: SSE-S3 accepted until the KMS lab.
-          tfsec "$TF_WORKING_DIR" --format sarif --out evidence/lab-4-3/tfsec.sarif || true
+          tfsec "$TF_WORKING_DIR" --format sarif --out evidence/tfsec.sarif || true
           tfsec "$TF_WORKING_DIR" --minimum-severity HIGH
 
       - name: Copy plan into evidence
         if: always()
         run: |
-          cp "$TF_WORKING_DIR"/plan.json evidence/lab-4-3/plan.json
-          cp "$TF_WORKING_DIR"/plan.txt  evidence/lab-4-3/plan.txt
+          cp "$TF_WORKING_DIR"/plan.json evidence/plan.json
+          cp "$TF_WORKING_DIR"/plan.txt  evidence/plan.txt
 
       - name: Bundle + sign + upload to vault
         id: sign
@@ -112,7 +108,7 @@ jobs:
           else echo "Need sha256sum or shasum" >&2; exit 2; fi
 
           BUNDLE="evidence-${RUN_ID}-${SHA}.tar.gz"
-          ( cd evidence/lab-4-3 && tar czf "../../${BUNDLE}" . )
+          ( cd evidence && tar czf "../../${BUNDLE}" . )
           $SHASUM "${BUNDLE}" | awk '{print $1}' > "${BUNDLE}.sha256"
 
           cosign sign-blob --yes --bundle "${BUNDLE}.sig.bundle" "${BUNDLE}"
@@ -134,8 +130,8 @@ jobs:
           }
           EOF
           aws s3 cp receipt.json "s3://${VAULT}/${KEY_PREFIX}/receipt.json"
-          mkdir -p evidence/lab-4-4
-          cp receipt.json evidence/lab-4-4/receipt.json
+          mkdir -p evidence
+          cp receipt.json evidence/receipt.json
 
       - name: Upload evidence artifact
         if: always()
@@ -143,8 +139,7 @@ jobs:
         with:
           name: grc-evidence-${{ github.run_id }}
           path:
-            evidence/lab-4-3/
-            evidence/lab-4-4/
+            evidence
           retention-days: 90
 
       - name: Comment on PR

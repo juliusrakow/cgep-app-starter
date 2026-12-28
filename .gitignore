@@ -3,11 +3,10 @@
 .terraform.lock.hcl
 *.tfstate
 *.tfstate.*
-*.tfvars
-!terraform.tfvars.example
 tfplan
 *.tfplan
 crash.log
+plan.json
 
 # Lambda build
 terraform/lambda/handler.zip

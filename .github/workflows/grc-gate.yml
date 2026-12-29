@@ -21,8 +21,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with:
-          ref: main
 
       - name: Configure AWS credentials (OIDC)
         uses: aws-actions/configure-aws-credentials@v4
@@ -117,7 +115,7 @@ jobs:
           else echo "Need sha256sum or shasum" >&2; exit 2; fi
 
           BUNDLE="evidence-${RUN_ID}-${SHA}.tar.gz"
-          ( cd evidence && tar czf "../../${BUNDLE}" . )
+          ( cd evidence && tar czf "../${BUNDLE}" . )
           $SHASUM "${BUNDLE}" | awk '{print $1}' > "${BUNDLE}.sha256"
 
           cosign sign-blob --yes --bundle "${BUNDLE}.sig.bundle" "${BUNDLE}"
@@ -172,6 +170,6 @@ jobs:
             && test "${{ steps.tfsec.outcome }}" = "success"
 
       - name: Terraform apply
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && github.run_attempt == 1
         working-directory: ${{ env.TF_WORKING_DIR }}
         run: terraform apply -no-color -auto-approve tfplan > /dev/null

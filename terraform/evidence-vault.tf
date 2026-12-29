@@ -61,3 +61,8 @@ resource "aws_s3_bucket_policy" "vault" {
     }]
   })
 }
+
+output "vault" {
+  value       = aws_s3_bucket.vault.id
+  description = "GRC evidence vault."
+}

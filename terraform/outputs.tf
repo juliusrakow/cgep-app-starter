@@ -9,7 +9,7 @@ output "intake_table" {
 }
 
 output "uploads_bucket" {
-  value       = aws_s3_bucket.uploads.id
+  value       = module.uploads.id
   description = "S3 bucket where intake attachments land."
 }
 

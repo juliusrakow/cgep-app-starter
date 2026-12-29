@@ -130,8 +130,21 @@ resource "aws_dynamodb_table" "intake" {
 # The "gaps" here are real residual gaps once those defaults are in place.
 ######################################################################
 
-resource "aws_s3_bucket" "uploads" {
-  bucket = "${local.name_prefix}-uploads-${local.suffix}"
+module "uploads" {
+  source = "./modules/bucket"
+
+  bucket_name = "${local.name_prefix}-uploads-${local.suffix}"
+  owner_arn = "arn:aws:iam::${data.aws_caller_identity.current.account_id}:root"
+}
+
+moved {
+  from = aws_s3_bucket.uploads
+  to = module.uploads.aws_s3_bucket.main
+}
+
+moved {
+  from = aws_s3_bucket_server_side_encryption_configuration.uploads
+  to = module.uploads.aws_s3_bucket_server_side_encryption_configuration.main
 }
 
 # (Intentionally omitted: SSE-KMS encryption with a customer CMK,
@@ -185,7 +198,7 @@ resource "aws_iam_role_policy" "lambda_inline" {
       {
         Effect   = "Allow"
         Action   = "s3:*"
-        Resource = ["${aws_s3_bucket.uploads.arn}", "${aws_s3_bucket.uploads.arn}/*"]
+        Resource = ["${module.uploads.arn}", "${module.uploads.arn}/*"]
       }
     ]
   })
@@ -203,7 +216,7 @@ resource "aws_lambda_function" "intake" {
   environment {
     variables = {
       INTAKE_TABLE  = aws_dynamodb_table.intake.name
-      UPLOAD_BUCKET = aws_s3_bucket.uploads.id
+      UPLOAD_BUCKET = module.uploads.id
     }
   }
 

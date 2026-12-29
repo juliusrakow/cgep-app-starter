@@ -34,4 +34,84 @@ resource "aws_iam_role_policy_attachment" "readonly" {
   policy_arn = "arn:aws:iam::aws:policy/ReadOnlyAccess"
 }
 
-output "role_arn" { value = aws_iam_role.grc_gate.arn }
+output "gate_role_arn" { value = aws_iam_role.grc_gate.arn }
+
+# Every run: evidence upload and state lock
+resource "aws_iam_role_policy" "gate" {
+  name = "gate"
+  role = aws_iam_role.grc_gate.id
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Effect   = "Allow"
+        Action   = "s3:PutObject"
+        Resource = "${aws_s3_bucket.vault.arn}/runs/*"
+      },
+      {
+        Effect   = "Allow"
+        Action   = ["s3:PutObject", "s3:DeleteObject"]
+        Resource = "arn:aws:s3:::acme-health-intake-tfstate-744239592131/cgep-app-starter/terraform.tfstate.tflock"
+      }
+    ]
+  })
+}
+
+# Main only
+resource "aws_iam_role" "grc_apply" {
+  name = "cgep-grc-apply"
+  assume_role_policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect    = "Allow"
+      Principal = { Federated = aws_iam_openid_connect_provider.github.arn }
+      Action    = "sts:AssumeRoleWithWebIdentity"
+      Condition = {
+        StringEquals = { "token.actions.githubusercontent.com:aud" = "sts.amazonaws.com" }
+        StringLike = {
+          "token.actions.githubusercontent.com:sub" = [
+            "repo:${var.github_org}/${var.github_repo}:ref:refs/heads/main",
+            "repo:${var.github_org}@*/${var.github_repo}@*:ref:refs/heads/main",
+          ]
+        }
+      }
+    }]
+  })
+}
+
+resource "aws_iam_role_policy_attachment" "apply" {
+  for_each = toset([
+    "arn:aws:iam::aws:policy/ReadOnlyAccess",
+    "arn:aws:iam::aws:policy/PowerUserAccess",
+  ])
+  role       = aws_iam_role.grc_apply.name
+  policy_arn = each.value
+}
+resource "aws_iam_role_policy" "pipeline" {
+  name = "pipeline"
+  role = aws_iam_role.grc_apply.id
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Sid    = "ManageLambdaRole"
+        Effect = "Allow"
+        Action = [
+          "iam:CreateRole", "iam:DeleteRole", "iam:UpdateRole",
+          "iam:UpdateAssumeRolePolicy", "iam:TagRole", "iam:UntagRole",
+          "iam:PutRolePolicy", "iam:DeleteRolePolicy",
+          "iam:AttachRolePolicy", "iam:DetachRolePolicy", "iam:PassRole",
+        ]
+        Resource = "arn:aws:iam::${data.aws_caller_identity.current.account_id}:role/acme-health-intake-lambda-*"
+      },
+      {
+        Sid      = "ProtectEvidence"
+        Effect   = "Deny"
+        Action   = "s3:BypassGovernanceRetention"
+        Resource = "${aws_s3_bucket.vault.arn}/*"
+      }
+    ]
+  })
+}
+
+output "apply_role_arn" { value = aws_iam_role.grc_apply.arn }

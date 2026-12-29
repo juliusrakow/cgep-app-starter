@@ -37,6 +37,8 @@ locals {
   suffix      = random_id.suffix.hex
 }
 
+data "aws_caller_identity" "current" {}
+
 ######################################################################
 # Networking — VPC the learner is expected to put the Lambda inside.
 # Two public + two private subnets across two AZs.

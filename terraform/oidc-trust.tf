@@ -46,7 +46,7 @@ resource "aws_iam_role_policy" "gate" {
       {
         Effect   = "Allow"
         Action   = "s3:PutObject"
-        Resource = "${aws_s3_bucket.vault.arn}/runs/*"
+        Resource = "${module.vault.arn}/runs/*"
       },
       {
         Effect   = "Allow"
@@ -108,7 +108,7 @@ resource "aws_iam_role_policy" "pipeline" {
         Sid      = "ProtectEvidence"
         Effect   = "Deny"
         Action   = "s3:BypassGovernanceRetention"
-        Resource = "${aws_s3_bucket.vault.arn}/*"
+        Resource = "${module.vault.arn}/*"
       }
     ]
   })

@@ -135,6 +135,7 @@ module "uploads" {
 
   bucket_name = "${local.name_prefix}-uploads-${local.suffix}"
   owner_arn = "arn:aws:iam::${data.aws_caller_identity.current.account_id}:root"
+  key_id = aws_kms_key.main.id
 }
 
 moved {

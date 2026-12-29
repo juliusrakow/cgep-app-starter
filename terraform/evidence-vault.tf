@@ -3,6 +3,7 @@ module "vault" {
 
   bucket_name = "${local.name_prefix}-evidence-vault-${random_id.suffix.hex}"
   owner_arn = "arn:aws:iam::${data.aws_caller_identity.current.account_id}:root"
+  key_id = aws_kms_key.main.id
   object_lock = true
   versioning = true
   retention_days = 30

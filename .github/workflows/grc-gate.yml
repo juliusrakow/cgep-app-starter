@@ -86,6 +86,12 @@ jobs:
             echo
             echo "]"
           } > evidence/conftest-results.json
+
+          jq -r '.[][]
+          | .namespace as $ns
+          | (.failures[]? | "FAIL [\($ns)] \(.msg)"),
+            (.warnings[]? | "WARN [\($ns)] \(.msg)")' evidence/conftest-results.json
+
           if [[ $EXIT -eq 0 ]]; then echo "conftest: PASS"; else echo "conftest: FAIL"; exit 1; fi
 
       - name: tfsec scan

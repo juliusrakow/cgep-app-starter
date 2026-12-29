@@ -42,6 +42,11 @@ EXIT=0
   echo "]"
 } > "$EVIDENCE_DIR/conftest-results.json"
 
+jq -r '.[][]
+  | .namespace as $ns
+  | (.failures[]? | "FAIL [\($ns)] \(.msg)"),
+    (.warnings[]? | "WARN [\($ns)] \(.msg)")' "$EVIDENCE_DIR/conftest-results.json"
+
 if [[ $EXIT -eq 0 ]]; then echo "policy-gate: PASS"
 else echo "policy-gate: FAIL"; echo "See $EVIDENCE_DIR/conftest-results.json"
 fi

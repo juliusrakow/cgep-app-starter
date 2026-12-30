@@ -167,7 +167,7 @@
                 "props": [
                   { "name": "implementation-status", "value": "implemented" },
                   { "name": "terraform-resource", "value": "main.tf#aws_lambda_function" },
-                  { "name": "policy", "value": "lambda_vpc.rego" }
+                  { "name": "policy", "value": "lambda_compliant.rego" }
                 ],
                 "links": [
                   {

@@ -1,5 +1,5 @@
 # METADATA
-# title: Every AWS Lambda is only reachable via a VPC
+# title: AWS Lambdas are secure by default is only reachable via a VPC
 # description: "Every AWS Lambda is only reachable via a VPC."
 # custom:
 #   control_id: cc6.6
@@ -7,7 +7,7 @@
 #   severity: high
 #   remediation: "Add a vpc_config block to the Lambda."
 
-package compliance.lambda_vpc
+package compliance.lambda_compliant
 
 import rego.v1
 

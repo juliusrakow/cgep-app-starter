@@ -61,6 +61,16 @@ SOC 2 is used as the primary framework, for these reasons:
     - [x] Evidence link in OSCAL
     - [x] Status update in OSCAL
     - [x] Status update in writeup
+- [ ] Gap 5: Lambda VPC
+    - [x] Policy defined
+    - [x] Policy tested (passing and failing tests)
+    - [x] Policy generates warning
+    - [x] Status update in writeup
+    - [ ] Switch policy to error
+    - [ ] Terraform change
+    - [ ] Evidence link in OSCAL
+    - [ ] Status update in OSCAL
+    - [ ] Status update in writeup
 - [ ] Per gap: Automated control assessment
     - [ ] Policy defined
     - [ ] Policy tested (passing and failing tests)
@@ -87,7 +97,7 @@ The following gaps were identified in the past. Here is their status and where t
 | GAP-02 | DynamoDB submissions table uses the AWS-owned default encryption key, not a CMK you control. | `aws_dynamodb_table.intake` | CC6.1 *Logical access security measures* | closed | `main.tf`, `dynamo_kms.rego` |
 | GAP-03 | S3 uploads bucket has no policy denying non-TLS requests (no `aws:SecureTransport` deny). | `aws_s3_bucket.uploads` | CC6.7 *Data transmission protected* | closed | `modules/bucket/main.tf`, `s3_https.rego` |
 | GAP-04 | S3 uploads bucket has no versioning. PHI overwrites are unrecoverable. | `aws_s3_bucket.uploads` | A1.2 *Environmental threats managed; backups tested* | closed | `modules/bucket/main.tf`, `s3_versioning.rego` |
-| GAP-05 | Lambda runs in the default Lambda environment, not in the VPC the starter provisions. | `aws_lambda_function.intake` | CC6.6 *Logical access restricted from threats* | <mark>todo</mark> | — |
+| GAP-05 | Lambda runs in the default Lambda environment, not in the VPC the starter provisions. | `aws_lambda_function.intake` | CC6.6 *Logical access restricted from threats* | <mark>warn</mark> | `lambda_vpc.rego` |
 | GAP-06 | No reserved concurrency, no DLQ, no X-Ray. | `aws_lambda_function.intake` | CC7.2 *Monitoring for security events* | <mark>todo</mark> | — |
 | GAP-07 | Lambda IAM role has `dynamodb:*` and `s3:*` on the workload resources. Wildly over-broad. | `aws_iam_role_policy.lambda_inline` | CC6.3 *Termination / role change access removal* | <mark>todo</mark> | — |
 | GAP-08 | API Gateway has no access logging, no throttling, no WAF. | `aws_apigatewayv2_stage.default` | CC7.2 *Monitoring for security events* | <mark>todo</mark> | — |

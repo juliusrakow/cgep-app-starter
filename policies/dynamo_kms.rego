@@ -27,29 +27,7 @@ encryption_good(table) if {
     sse.kms_key_arn != ""
 }
 
-# plan_pass := {
-#   "planned_values": {
-#     "root_module": {
-#       "resources": [
-#         {
-#           "address": "aws_dynamodb_table.intake",
-#           "type": "aws_dynamodb_table",
-#           "name": "intake",
-#           "values": {
-#             "server_side_encryption": [
-#               {
-#                 "enabled": true,
-#                 "kms_key_arn": "arn:aws:kms:us-east-1:744239592131:key/e8c6659b-3ae8-441a-a7f2-2db276ff8eff"
-#               }
-#             ]
-#           }
-#         }
-#       ]
-#     }
-#   }
-# }
-
-warn contains msg if {
+deny contains msg if {
 	some r in resources["aws_dynamodb_table"]
     not encryption_good(r)
 	msg := sprintf(

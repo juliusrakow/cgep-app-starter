@@ -29,7 +29,7 @@ plan_pass := {
     }
   }
 }
-test_pass if { count(s3_versioning.warn) == 0 with input as plan_pass }
+test_pass if { count(s3_versioning.deny) == 0 with input as plan_pass }
 
 plan_fail_no_versioning := {
   "planned_values": {
@@ -47,7 +47,7 @@ plan_fail_no_versioning := {
     }
   }
 }
-test_fail_no_versioning if { some msg in s3_versioning.warn with input as plan_fail_no_versioning }
+test_fail_no_versioning if { some msg in s3_versioning.deny with input as plan_fail_no_versioning }
 
 plan_fail_versioning_not_enabled := {
   "planned_values": {
@@ -77,4 +77,4 @@ plan_fail_versioning_not_enabled := {
     }
   }
 }
-test_fail_versioning_not_enabled if { some msg in s3_versioning.warn with input as plan_fail_versioning_not_enabled }
+test_fail_versioning_not_enabled if { some msg in s3_versioning.deny with input as plan_fail_versioning_not_enabled }

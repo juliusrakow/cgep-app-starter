@@ -15,16 +15,6 @@ variable "object_lock" {
   default = false
 }
 
-variable "versioning" {
-  type    = bool
-  default = false
-
-  validation {
-    condition     = !var.object_lock || var.versioning
-    error_message = "object_lock requires versioning."
-  }
-}
-
 variable "retention_days" {
   type        = number
   nullable    = true
@@ -43,10 +33,13 @@ resource "aws_s3_bucket" "main" {
 }
 
 resource "aws_s3_bucket_versioning" "main" {
-  count = var.versioning ? 1 : 0
-
   bucket = aws_s3_bucket.main.id
-  versioning_configuration { status = "Enabled" } # Object Lock requires versioning
+  versioning_configuration { status = "Enabled" }
+}
+
+moved {
+  from = aws_s3_bucket_versioning.main[0]
+  to = aws_s3_bucket_versioning.main
 }
 
 resource "aws_s3_bucket_object_lock_configuration" "main" {

@@ -5,7 +5,6 @@ module "vault" {
   owner_arn = "arn:aws:iam::${data.aws_caller_identity.current.account_id}:root"
   key_id = aws_kms_key.main.id
   object_lock = true
-  versioning = true
   retention_days = 30
 }
 

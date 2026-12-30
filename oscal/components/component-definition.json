@@ -98,6 +98,23 @@
                     "text": "Signed pipeline bundle containing terraform plan.json."
                   }
                 ]
+              },
+              {
+                "uuid": "3fd00b15-49f2-4190-9b00-0bfc1a5645f6",
+                "control-id": "cc6-7",
+                "description": "S3 buckets deny requests with insecure transport. Configuration is checked with a policy.",
+                "props": [
+                  { "name": "implementation-status", "value": "implemented" },
+                  { "name": "terraform-resource", "value": "modules/bucket/main.tf#aws_s3_bucket_policy.main" },
+                  { "name": "policy", "value": "s3_https.rego" }
+                ],
+                "links": [
+                  {
+                    "rel": "evidence",
+                    "href": "s3://acme-health-intake-evidence-vault-3bf82f6c/runs/52703054336/evidence-52703054336-17d01d7990e1d5d2cceb79fd95bca82a2711d039.tar.gz",
+                    "text": "Signed pipeline bundle containing terraform plan.json."
+                  }
+                ]
               }
             ]
           }

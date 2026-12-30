@@ -120,8 +120,6 @@ resource "aws_dynamodb_table" "intake" {
 
 ######################################################################
 # S3 — uploads bucket.
-# GAP-03: no bucket policy denying non-TLS requests
-#         (aws:SecureTransport).
 # GAP-04: no versioning. PHI overwrites are unrecoverable.
 #
 # Note: AWS now defaults new buckets to SSE-S3 + full public access block.
@@ -136,7 +134,7 @@ module "uploads" {
   key_id = aws_kms_key.main.id
 }
 
-# (Intentionally omitted: bucket policy enforcing aws:SecureTransport, versioning, lifecycle.
+# (Intentionally omitted: versioning, lifecycle.
 #  These are the gaps the learner closes.)
 
 ######################################################################

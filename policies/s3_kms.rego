@@ -8,18 +8,8 @@
 #   remediation: "Add an `aws_s3_bucket_server_side_encryption_configuration` resource using an AWS KMS key."
 
 package compliance.s3_kms
-
 import rego.v1
-
-all_resources contains r if { some r in input.planned_values.root_module.resources }
-all_resources contains r if {
-	some child in input.planned_values.root_module.child_modules
-	some r in child.resources
-}
-
-resources[r.type] contains r if {
-    some r in all_resources
-}
+import data.util.resources
 
 encryption_good(bucket_id) if {
     some conf in resources["aws_s3_bucket_server_side_encryption_configuration"]

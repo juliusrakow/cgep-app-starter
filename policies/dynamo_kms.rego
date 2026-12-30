@@ -8,18 +8,8 @@
 #   remediation: "Add an `server_side_encryption_configuration` block using an AWS KMS key."
 
 package compliance.dynamo_kms
-
 import rego.v1
-
-all_resources contains r if { some r in input.planned_values.root_module.resources }
-all_resources contains r if {
-	some child in input.planned_values.root_module.child_modules
-	some r in child.resources
-}
-
-resources[r.type] contains r if {
-    some r in all_resources
-}
+import data.util.resources
 
 encryption_good(table) if {
     some sse in table.values.server_side_encryption

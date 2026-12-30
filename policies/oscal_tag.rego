@@ -8,14 +8,8 @@
 #   remediation: "Add an oscal:uuid tag (potentially after defining the component first)."
 
 package compliance.oscal_tag
-
 import rego.v1
-
-all_resources contains r if { some r in input.planned_values.root_module.resources }
-all_resources contains r if {
-	some child in input.planned_values.root_module.child_modules
-	some r in child.resources
-}
+import data.util.resources
 
 component_ids := { component.uuid | some component in input.oscal["component-definition"].components }
 

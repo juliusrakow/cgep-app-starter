@@ -8,19 +8,9 @@
 #   remediation: "Individually list actions in aws_iam_role_policy."
 
 package compliance.iam_role_policy_narrow
-
 import rego.v1
 import future.keywords.not
-
-all_resources contains r if { some r in input.planned_values.root_module.resources }
-all_resources contains r if {
-	some child in input.planned_values.root_module.child_modules
-	some r in child.resources
-}
-
-resources[r.type] contains r if {
-    some r in all_resources
-}
+import data.util.resources
 
 actions(statement) := {statement.Action} if is_string(statement.Action)
 actions(statement) := {a | some a in statement.Action} if is_array(statement.Action)

@@ -223,6 +223,34 @@ resource "aws_security_group" "intake" {
   vpc_id      = aws_vpc.main.id
 }
 
+# Make DynamoDB available in the private subnet
+resource "aws_route_table" "private" {
+  vpc_id = aws_vpc.main.id
+}
+
+resource "aws_route_table_association" "private" {
+  count          = 2
+  subnet_id      = aws_subnet.private[count.index].id
+  route_table_id = aws_route_table.private.id
+}
+
+resource "aws_vpc_endpoint" "gateway" {
+  for_each          = toset(["dynamodb", "s3"])
+  vpc_id            = aws_vpc.main.id
+  service_name      = "com.amazonaws.${var.aws_region}.${each.key}"
+  vpc_endpoint_type = "Gateway"
+  route_table_ids   = [aws_route_table.private.id]
+}
+
+resource "aws_vpc_security_group_egress_rule" "intake" {
+  for_each          = aws_vpc_endpoint.gateway
+  security_group_id = aws_security_group.intake.id
+  prefix_list_id    = each.value.prefix_list_id
+  ip_protocol       = "tcp"
+  from_port         = 443
+  to_port           = 443
+}
+
 ######################################################################
 # API Gateway — HTTP API in front of the Lambda.
 # GAP-08: no access logging, no throttling, no WAF.

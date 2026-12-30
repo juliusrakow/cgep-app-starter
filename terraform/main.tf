@@ -113,7 +113,7 @@ resource "aws_dynamodb_table" "intake" {
   }
 
   server_side_encryption {
-    enabled = true
+    enabled     = true
     kms_key_arn = aws_kms_key.main.arn
   }
 }
@@ -126,8 +126,8 @@ module "uploads" {
   source = "./modules/bucket"
 
   bucket_name = "${local.name_prefix}-uploads-${local.suffix}"
-  owner_arn = "arn:aws:iam::${data.aws_caller_identity.current.account_id}:root"
-  key_id = aws_kms_key.main.id
+  owner_arn   = "arn:aws:iam::${data.aws_caller_identity.current.account_id}:root"
+  key_id      = aws_kms_key.main.id
 }
 
 ######################################################################

@@ -120,10 +120,6 @@ resource "aws_dynamodb_table" "intake" {
 
 ######################################################################
 # S3 — uploads bucket.
-# GAP-04: no versioning. PHI overwrites are unrecoverable.
-#
-# Note: AWS now defaults new buckets to SSE-S3 + full public access block.
-# The "gaps" here are real residual gaps once those defaults are in place.
 ######################################################################
 
 module "uploads" {
@@ -133,9 +129,6 @@ module "uploads" {
   owner_arn = "arn:aws:iam::${data.aws_caller_identity.current.account_id}:root"
   key_id = aws_kms_key.main.id
 }
-
-# (Intentionally omitted: versioning, lifecycle.
-#  These are the gaps the learner closes.)
 
 ######################################################################
 # Lambda — the intake handler.

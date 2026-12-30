@@ -115,6 +115,23 @@
                     "text": "Signed pipeline bundle containing terraform plan.json."
                   }
                 ]
+              },
+              {
+                "uuid": "c36a9ba3-62a2-469e-b6d8-0cc5d2513ccb",
+                "control-id": "a1-2",
+                "description": "S3 buckets versioning is enabled. Configuration is checked with a policy.",
+                "props": [
+                  { "name": "implementation-status", "value": "implemented" },
+                  { "name": "terraform-resource", "value": "modules/bucket/main.tf#aws_s3_bucket_versioning.main" },
+                  { "name": "policy", "value": "s3_versioning.rego" }
+                ],
+                "links": [
+                  {
+                    "rel": "evidence",
+                    "href": "s3://acme-health-intake-evidence-vault-3bf82f6c/runs/52709069934/evidence-52709069934-3fd8ca636c2e7b7f6ae9be32dcf9dd33b9d61211.tar.gz",
+                    "text": "Signed pipeline bundle containing terraform plan.json."
+                  }
+                ]
               }
             ]
           }

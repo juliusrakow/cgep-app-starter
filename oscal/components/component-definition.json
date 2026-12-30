@@ -144,6 +144,32 @@
         "description": "`aws_iam_role.lambda`, `aws_iam_role_policy_attachment.lambda_basic`, `aws_iam_role_policy.lambda_inline` in `main.tf`",
         "responsible-roles": [
           { "role-id": "provider", "party-uuids": ["5b89d5ee-91e3-4d63-9d45-9995956648e3"] }
+        ],
+        "control-implementations": [
+          {
+            "uuid": "b26b8a97-3149-42f1-89be-3a5be713fff0",
+            "source": "https://raw.githubusercontent.com/grcwarlock/oscal-catalog-library/refs/heads/main/soc2-oscal/catalog/catalog.json",
+            "description": "Implemented SOC 2 controls.",
+            "implemented-requirements": [
+              {
+                "uuid": "273c49b8-435c-430f-8469-df94d729a331",
+                "control-id": "cc6-3",
+                "description": "IAM role policies specifiy the needed actions invididually. Policies do not contain blanket allows for all actions of a service.",
+                "props": [
+                  { "name": "implementation-status", "value": "implemented" },
+                  { "name": "terraform-resource", "value": "aws_iam_role_policy.lambda_inline" },
+                  { "name": "policy", "value": "iam_role_policy_narrow.rego" }
+                ],
+                "links": [
+                  {
+                    "rel": "evidence",
+                    "href": "s3://acme-health-intake-evidence-vault-3bf82f6c/runs/52849535804/evidence-52849535804-f42be93c04f30df37610462c433a56721381f059.tar.gz",
+                    "text": "Signed pipeline bundle containing terraform plan.json."
+                  }
+                ]
+              }
+            ]
+          }
         ]
       },
       {

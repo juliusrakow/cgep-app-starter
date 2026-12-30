@@ -28,8 +28,8 @@ SOC 2 is used as the primary framework, for these reasons:
     - [x] Status update in writeup
     - [x] Switch policy to error 
     - [x] Terraform change
-    - [ ] Evidence link in OSCAL
-    - [ ] Status update in OSCAL
+    - [x] Evidence link in OSCAL
+    - [x] Status update in OSCAL
     - [x] Status update in writeup
 - [ ] Per gap: Automated control assessment
     - [ ] Policy defined

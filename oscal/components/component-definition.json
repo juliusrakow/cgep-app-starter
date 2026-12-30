@@ -49,6 +49,32 @@
         "description": "`aws_s3_bucket.uploads` in `main.tf`",
         "responsible-roles": [
           { "role-id": "provider", "party-uuids": ["5b89d5ee-91e3-4d63-9d45-9995956648e3"] }
+        ],
+        "control-implementations": [
+          {
+            "uuid": "e3593c28-f9b6-4e62-8ad9-128f7ec019b6",
+            "source": "https://raw.githubusercontent.com/grcwarlock/oscal-catalog-library/refs/heads/main/soc2-oscal/catalog/catalog.json",
+            "description": "Implemented SOC 2 controls.",
+            "implemented-requirements": [
+              {
+                "uuid": "75f18257-f80d-4158-ba03-e1dd74f962ba",
+                "control-id": "cc6-1",
+                "description": "Bucket is encrypted with a customer-managed key. Encryption is checked with a policy.",
+                "props": [
+                  { "name": "implementation-status", "value": "implemented" },
+                  { "name": "terraform-resource", "value": "aws_s3_bucket_server_side_encryption_configuration.primary" },
+                  { "name": "policy", "value": "s3_kms.rego" }
+                ],
+                "links": [
+                  {
+                    "rel": "evidence",
+                    "href": "s3://acme-health-intake-evidence-vault-3bf82f6c/runs/52624000282/evidence-52624000282-73a146f19d7d2cd0c8d4b2c3d778396fd2ba9553.tar.gz",
+                    "text": "Signed pipeline bundle containing terraform plan.json."
+                  }
+                ]
+              }
+            ]
+          }
         ]
       },
       {

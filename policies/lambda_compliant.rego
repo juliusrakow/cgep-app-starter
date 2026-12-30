@@ -37,6 +37,7 @@ deny contains msg if {
 }
 
 # reserved_concurrent_executions
+# Stays as warn because of account limitations. See WRITEUP.md for details.
 warn contains msg if {
 	some lambda in resources["aws_lambda_function"]
 	not lambda.values.reserved_concurrent_executions > 0
@@ -47,7 +48,7 @@ warn contains msg if {
 }
 
 # tracing_config
-warn contains msg if {
+deny contains msg if {
 	some lambda in resources["aws_lambda_function"]
 	not {
 		some config in lambda.values.tracing_config
@@ -60,7 +61,7 @@ warn contains msg if {
 }
 
 # dead_letter_config
-warn contains msg if {
+deny contains msg if {
 	some lambda in resources["aws_lambda_function"]
 	not {
 		some config in lambda.values.dead_letter_config

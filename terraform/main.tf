@@ -213,6 +213,17 @@ resource "aws_lambda_function" "intake" {
     security_group_ids = [aws_security_group.intake.id]
   }
 
+  # Can't be set because of account-level restriction
+  # reserved_concurrent_executions = 2
+
+  tracing_config {
+    mode = "Active" # Enable X-Ray tracing
+  }
+
+  dead_letter_config {
+    target_arn = aws_sqs_queue.lambda_dlq.arn
+  }
+
   depends_on = [aws_iam_role_policy_attachment.lambda_vpc]
 }
 
@@ -248,6 +259,34 @@ resource "aws_vpc_security_group_egress_rule" "intake" {
   ip_protocol       = "tcp"
   from_port         = 443
   to_port           = 443
+}
+
+# Permission to send messages to the DLQ
+resource "aws_iam_role_policy" "lambda_dlq" {
+  name = "lambda-dlq-send"
+  role = aws_iam_role.lambda.id
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Effect = "Allow"
+        Action = [ "sqs:SendMessage"]
+        Resource = aws_sqs_queue.lambda_dlq.arn
+      }
+    ]
+  })
+}
+
+# Dead letter queue (SQS)
+resource "aws_sqs_queue" "lambda_dlq" {
+  name = "lambda-failures-dlq"
+
+  # Keep messages for 14 days (maximum)
+  message_retention_seconds = 14 * 24 * 60 * 60
+  visibility_timeout_seconds = 300
+
+  kms_master_key_id = aws_kms_key.main.id
 }
 
 ######################################################################

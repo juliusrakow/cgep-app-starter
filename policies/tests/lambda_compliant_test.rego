@@ -134,6 +134,7 @@ plan_fail_no_reserved_concurrent_executions := {
     }
   }
 }
+# Stays as warn because of account limitations. See WRITEUP.md for details.
 test_fail_no_reserved_concurrent_executions if { some msg in lambda_compliant.warn with input as plan_fail_no_reserved_concurrent_executions }
 
 plan_fail_no_dlq := {
@@ -166,7 +167,7 @@ plan_fail_no_dlq := {
     }
   }
 }
-test_fail_no_dlq if { some msg in lambda_compliant.warn with input as plan_fail_no_dlq }
+test_fail_no_dlq if { some msg in lambda_compliant.deny with input as plan_fail_no_dlq }
 
 plan_fail_no_tracing := {
   "planned_values": {
@@ -202,4 +203,4 @@ plan_fail_no_tracing := {
     }
   }
 }
-test_fail_no_tracing if { some msg in lambda_compliant.warn with input as plan_fail_no_tracing }
+test_fail_no_tracing if { some msg in lambda_compliant.deny with input as plan_fail_no_tracing }

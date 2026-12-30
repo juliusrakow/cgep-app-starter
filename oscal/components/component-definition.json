@@ -153,6 +153,32 @@
         "description": "`aws_lambda_function.intake` in `main.tf`",
         "responsible-roles": [
           { "role-id": "provider", "party-uuids": ["5b89d5ee-91e3-4d63-9d45-9995956648e3"] }
+        ],
+        "control-implementations": [
+          {
+            "uuid": "b0fed95c-7fd6-4bcc-809d-0753d00b3ede",
+            "source": "https://raw.githubusercontent.com/grcwarlock/oscal-catalog-library/refs/heads/main/soc2-oscal/catalog/catalog.json",
+            "description": "Implemented SOC 2 controls.",
+            "implemented-requirements": [
+              {
+                "uuid": "ec1576bb-8de4-45b7-9882-cced2745381d",
+                "control-id": "cc6-6",
+                "description": "Lambda functions are isolated in a private subnet with controlled ingress. Configuration is checked with a policy.",
+                "props": [
+                  { "name": "implementation-status", "value": "implemented" },
+                  { "name": "terraform-resource", "value": "main.tf#aws_lambda_function" },
+                  { "name": "policy", "value": "lambda_vpc.rego" }
+                ],
+                "links": [
+                  {
+                    "rel": "evidence",
+                    "href": "s3://acme-health-intake-evidence-vault-3bf82f6c/runs/52781629833/evidence-52781629833-92516a9bfcf73367792dc2d2f80972a8c44abacc.tar.gz",
+                    "text": "Signed pipeline bundle containing terraform plan.json."
+                  }
+                ]
+              }
+            ]
+          }
         ]
       },
       {

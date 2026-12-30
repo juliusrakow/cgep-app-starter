@@ -13,7 +13,7 @@ plan_pass.planned_values.root_module.resources := [
     }
   }
 ]
-test_pass if { count(iam_role_policy_narrow.warn) == 0 with input as plan_pass }
+test_pass if { count(iam_role_policy_narrow.deny) == 0 with input as plan_pass }
 
 plan_fail_too_broad.planned_values.root_module.resources := [
   {
@@ -26,4 +26,4 @@ plan_fail_too_broad.planned_values.root_module.resources := [
     }
   }
 ]
-test_fail_too_broad if { some msg in iam_role_policy_narrow.warn with input as plan_fail_too_broad }
+test_fail_too_broad if { some msg in iam_role_policy_narrow.deny with input as plan_fail_too_broad }

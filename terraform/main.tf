@@ -132,8 +132,6 @@ module "uploads" {
 
 ######################################################################
 # Lambda — the intake handler.
-# GAP-06: no reserved concurrency, no DLQ, no X-Ray.
-# GAP-07: IAM role has dynamodb:* and s3:* on the resources (over-broad).
 ######################################################################
 
 data "archive_file" "handler" {
@@ -165,7 +163,6 @@ resource "aws_iam_role_policy_attachment" "lambda_basic" {
   policy_arn = "arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
 }
 
-# GAP-07: deliberately broad permissions on the workload data stores.
 resource "aws_iam_role_policy" "lambda_inline" {
   name = "intake-data-access"
   role = aws_iam_role.lambda.id
@@ -175,13 +172,13 @@ resource "aws_iam_role_policy" "lambda_inline" {
     Statement = [
       {
         Effect   = "Allow"
-        Action   = "dynamodb:*"
+        Action   = "dynamodb:PutItem"
         Resource = aws_dynamodb_table.intake.arn
       },
       {
         Effect   = "Allow"
-        Action   = "s3:*"
-        Resource = ["${module.uploads.arn}", "${module.uploads.arn}/*"]
+        Action   = "s3:PutObject"
+        Resource = "${module.uploads.arn}/uploads/*"
       },
       {
         Effect   = "Allow"

@@ -21,32 +21,16 @@ resources[r.type] contains r if {
     some r in all_resources
 }
 
-
-plan_pass := {
-  "planned_values": {
-    "root_module": {
-      "resources": [
-        {
-          "address": "module.tfstate.aws_s3_bucket.main",
-          "type": "aws_s3_bucket",
-          "name": "main",
-          "values": {
-            "versioning": [{ "enabled": true, "mfa_delete": false }],
-          }
-        }
-      ]
-    }
-  }
-}
-
-good(bucket) if {
-    some versioning in bucket.values.versioning
-    versioning.enabled
+good(bucket_id) if {
+    some vers in resources["aws_s3_bucket_versioning"]
+    vers.values.bucket == bucket_id
+    some conf in vers.values.versioning_configuration
+    conf.status == "Enabled"
 }
 
 warn contains msg if {
 	some bucket in resources["aws_s3_bucket"]
-    not good(bucket)
+  not good(bucket.values.bucket)
 	msg := sprintf(
 		"aws_s3_bucket `%s` has versioning disabled. Remediation: Enable versioning for this bucket.",
 		[bucket.address],

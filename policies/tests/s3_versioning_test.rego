@@ -9,10 +9,21 @@ plan_pass := {
         {
           "address": "module.tfstate.aws_s3_bucket.main",
           "type": "aws_s3_bucket",
+          "values": {
+            "bucket": "acme-health-intake-tfstate-744239592131",
+          }
+        },
+        {
+          "address": "module.tfstate.aws_s3_bucket_versioning.main",
+          "type": "aws_s3_bucket_versioning",
           "name": "main",
           "values": {
-            "versioning": [{ "enabled": true, "mfa_delete": false }],
-          }
+            "bucket": "acme-health-intake-tfstate-744239592131",
+            "id": "acme-health-intake-tfstate-744239592131",
+            "versioning_configuration": [
+              { "mfa_delete": "", "status": "Enabled" }
+            ]
+          },
         }
       ]
     }
@@ -28,7 +39,9 @@ plan_fail_no_versioning := {
           "address": "module.tfstate.aws_s3_bucket.main",
           "type": "aws_s3_bucket",
           "name": "main",
-          "values": {}
+          "values": {
+            "bucket": "acme-health-intake-tfstate-744239592131",
+          }
         }
       ]
     }
@@ -45,8 +58,20 @@ plan_fail_versioning_not_enabled := {
           "type": "aws_s3_bucket",
           "name": "main",
           "values": {
-            "versioning": [{ "enabled": false, "mfa_delete": false }],
+            "bucket": "acme-health-intake-tfstate-744239592131",
           }
+        },
+        {
+          "address": "module.tfstate.aws_s3_bucket_versioning.main",
+          "type": "aws_s3_bucket_versioning",
+          "name": "main",
+          "values": {
+            "bucket": "acme-health-intake-tfstate-744239592131",
+            "id": "acme-health-intake-tfstate-744239592131",
+            "versioning_configuration": [
+              { "mfa_delete": "", "status": "Disabled" }
+            ]
+          },
         }
       ]
     }

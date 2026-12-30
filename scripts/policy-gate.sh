@@ -25,24 +25,16 @@ terraform -chdir="$WORKSPACE" show -json tfplan > "$WORKSPACE/plan.json"
 
 EXIT=0
 {
-  echo "["
-  FIRST=1
-  for policy in policies/*.rego ; do
-    namespace=$(basename "$policy" .rego)
-    [[ $FIRST -eq 1 ]] && FIRST=0 || printf ","
-    # Capture JSON even when conftest exits non-zero; use that exit code for the gate.
-    set +e
-    OUT=$(conftest test --policy "$POLICY_DIR" --namespace "compliance.$namespace" --output=json "$WORKSPACE/plan.json")
-    STATUS=$?
-    set -e
-    [[ $STATUS -eq 0 ]] || EXIT=1
-    printf '%s' "$OUT"
-  done
-  echo
-  echo "]"
+  # Capture JSON even when conftest exits non-zero; use that exit code for the gate.
+  set +e
+  OUT=$(conftest test --policy "$POLICY_DIR" --all-namespaces --output=json "$WORKSPACE/plan.json")
+  STATUS=$?
+  set -e
+  [[ $STATUS -eq 0 ]] || EXIT=1
+  printf '%s' "$OUT"
 } > "$EVIDENCE_DIR/conftest-results.json"
 
-jq -r '.[][]
+jq -r '.[]
   | .namespace as $ns
   | (.failures[]? | "FAIL [\($ns)] \(.msg)"),
     (.warnings[]? | "WARN [\($ns)] \(.msg)")' "$EVIDENCE_DIR/conftest-results.json"

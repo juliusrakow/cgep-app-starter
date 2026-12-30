@@ -71,23 +71,16 @@ jobs:
           mkdir -p evidence
           EXIT=0
           {
-            echo "["
-            FIRST=1
-            for policy in policies/*.rego ; do
-              namespace=$(basename "$policy" .rego)
-              [[ $FIRST -eq 1 ]] && FIRST=0 || printf ","
-              set +e
-              OUT=$(conftest test --policy policies --namespace "compliance.$namespace" --output=json "$TF_WORKING_DIR/plan.json")
-              STATUS=$?
-              set -e
-              [[ $STATUS -eq 0 ]] || EXIT=1
-              printf '%s' "$OUT"
-            done
-            echo
-            echo "]"
-          } > evidence/conftest-results.json
+            # Capture JSON even when conftest exits non-zero; use that exit code for the gate.
+            set +e
+            OUT=$(conftest test --policy policies --all-namespaces --output=json "$TF_WORKING_DIR/plan.json")
+            STATUS=$?
+            set -e
+            [[ $STATUS -eq 0 ]] || EXIT=1
+            printf '%s' "$OUT"
+          } > "evidence/conftest-results.json"
 
-          jq -r '.[][]
+          jq -r '.[]
           | .namespace as $ns
           | (.failures[]? | "FAIL [\($ns)] \(.msg)"),
             (.warnings[]? | "WARN [\($ns)] \(.msg)")' evidence/conftest-results.json

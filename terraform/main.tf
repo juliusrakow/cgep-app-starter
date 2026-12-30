@@ -100,7 +100,6 @@ resource "aws_route_table_association" "public" {
 
 ######################################################################
 # DynamoDB — submissions table.
-# GAP-02: encryption uses AWS-owned default, not a CMK you control.
 ######################################################################
 
 resource "aws_dynamodb_table" "intake" {
@@ -113,8 +112,10 @@ resource "aws_dynamodb_table" "intake" {
     type = "S"
   }
 
-  # No server_side_encryption block. Defaults to AWS-owned key.
-  # GAP-02: capstone learner expected to add this with a customer-owned key.
+  server_side_encryption {
+    enabled = true
+    kms_key_arn = aws_kms_key.main.arn
+  }
 }
 
 ######################################################################
@@ -196,6 +197,11 @@ resource "aws_iam_role_policy" "lambda_inline" {
         Effect   = "Allow"
         Action   = "s3:*"
         Resource = ["${module.uploads.arn}", "${module.uploads.arn}/*"]
+      },
+      {
+        Effect   = "Allow"
+        Action   = ["kms:Decrypt", "kms:GenerateDataKey"]
+        Resource = aws_kms_key.main.arn
       }
     ]
   })

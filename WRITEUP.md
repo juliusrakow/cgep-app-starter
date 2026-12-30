@@ -26,6 +26,11 @@ SOC 2 is used as the primary framework, for these reasons:
     - [x] Policy tested (passing and failing tests)
     - [x] Policy generates warning
     - [x] Status update in writeup
+    - [x] Switch policy to error 
+    - [x] Terraform change
+    - [ ] Evidence link in OSCAL
+    - [ ] Status update in OSCAL
+    - [x] Status update in writeup
 - [ ] Per gap: Automated control assessment
     - [ ] Policy defined
     - [ ] Policy tested (passing and failing tests)
@@ -48,7 +53,7 @@ The following gaps were identified in the past. Here is their status and where t
 
 | ID | Gap | Where | Relevant SOC 2 control | Status (todo/warn/closed) | Fixed in (Terraform/Rego/organisational) |
 |---|---|---|---|---|---|
-| GAP-01 | S3 uploads bucket relies on AWS-managed SSE-S3 (the 2023 default) instead of SSE-KMS with a customer CMK. PHI keys are not under customer custody. | `aws_s3_bucket.uploads` | CC6.1 *Logical access security measures* | <mark>warntodo</mark> | `s3_kms.rego` |
+| GAP-01 | S3 uploads bucket relies on AWS-managed SSE-S3 (the 2023 default) instead of SSE-KMS with a customer CMK. PHI keys are not under customer custody. | `aws_s3_bucket.uploads` | CC6.1 *Logical access security measures* | <mark>closed</mark> | `modules/bucket/main.tf`, `s3_kms.rego` |
 | GAP-02 | DynamoDB submissions table uses the AWS-owned default encryption key, not a CMK you control. | `aws_dynamodb_table.intake` | CC6.1 *Logical access security measures* | <mark>todo</mark> | — |
 | GAP-03 | S3 uploads bucket has no policy denying non-TLS requests (no `aws:SecureTransport` deny). | `aws_s3_bucket.uploads` | CC6.7 *Data transmission protected* | <mark>todo</mark> | — |
 | GAP-04 | S3 uploads bucket has no versioning. PHI overwrites are unrecoverable. | `aws_s3_bucket.uploads` | A1.2 *Environmental threats managed; backups tested* | <mark>todo</mark> | — |

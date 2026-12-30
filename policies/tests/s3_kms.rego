@@ -35,7 +35,7 @@ plan_pass := {
     }
   }
 }
-test_valid_tag_passes if { count(s3_kms.warn) == 0 with input as plan_pass }
+test_valid_tag_passes if { count(s3_kms.deny) == 0 with input as plan_pass }
 
 plan_fail_no_config := {
   "planned_values": {
@@ -53,7 +53,7 @@ plan_fail_no_config := {
     }
   }
 }
-test_plan_fail_no_config_fails if { some msg in s3_kms.warn with input as plan_fail_no_config }
+test_plan_fail_no_config_fails if { some msg in s3_kms.deny with input as plan_fail_no_config }
 
 plan_fail_keys_not_managed_by_kms := {
   "planned_values": {
@@ -85,4 +85,4 @@ plan_fail_keys_not_managed_by_kms := {
     }
   }
 }
-test_keys_not_managed_by_kms_fails if { some msg in s3_kms.warn with input as plan_fail_keys_not_managed_by_kms }
+test_keys_not_managed_by_kms_fails if { some msg in s3_kms.deny with input as plan_fail_keys_not_managed_by_kms }

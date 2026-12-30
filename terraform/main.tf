@@ -119,9 +119,6 @@ resource "aws_dynamodb_table" "intake" {
 
 ######################################################################
 # S3 — uploads bucket.
-# GAP-01: relies on AWS-managed SSE-S3 (default since 2023) instead of
-#         SSE-KMS with a customer CMK. PHI keys are not under customer
-#         custody.
 # GAP-03: no bucket policy denying non-TLS requests
 #         (aws:SecureTransport).
 # GAP-04: no versioning. PHI overwrites are unrecoverable.
@@ -148,8 +145,7 @@ moved {
   to = module.uploads.aws_s3_bucket_server_side_encryption_configuration.main
 }
 
-# (Intentionally omitted: SSE-KMS encryption with a customer CMK,
-#  bucket policy enforcing aws:SecureTransport, versioning, lifecycle.
+# (Intentionally omitted: bucket policy enforcing aws:SecureTransport, versioning, lifecycle.
 #  These are the gaps the learner closes.)
 
 ######################################################################

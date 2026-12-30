@@ -30,7 +30,7 @@ encryption_good(bucket_id) if {
     sse.sse_algorithm == "aws:kms"
 }
 
-warn contains msg if {
+deny contains msg if {
 	some bucket in resources["aws_s3_bucket"]
     not encryption_good(bucket.values.bucket)
 	msg := sprintf(

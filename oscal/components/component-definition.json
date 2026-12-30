@@ -176,6 +176,23 @@
                     "text": "Signed pipeline bundle containing terraform plan.json."
                   }
                 ]
+              },
+              {
+                "uuid": "b34dfa85-14dc-49cf-b431-23dc93665612",
+                "control-id": "cc7-2",
+                "description": "Every AWS Lambda has a dead-letter queue, limited concurrency, and x-ray tracing.",
+                "props": [
+                  { "name": "implementation-status", "value": "implemented" },
+                  { "name": "terraform-resource", "value": "main.tf#aws_lambda_function" },
+                  { "name": "policy", "value": "lambda_compliant.rego" }
+                ],
+                "links": [
+                  {
+                    "rel": "evidence",
+                    "href": "s3://acme-health-intake-evidence-vault-3bf82f6c/runs/52840732686/evidence-52840732686-89fc34fe6651d8781cf58ae9d94c889e3610df2d.tar.gz",
+                    "text": "Signed pipeline bundle containing terraform plan.json."
+                  }
+                ]
               }
             ]
           }

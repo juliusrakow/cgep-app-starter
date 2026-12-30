@@ -33,7 +33,7 @@ policy_good(bucket_id) if {
     $"arn:aws:s3:::{bucket_id}/*" in statement.Resource
 }
 
-warn contains msg if {
+deny contains msg if {
 	some bucket in resources["aws_s3_bucket"]
     not policy_good(bucket.values.bucket)
 	msg := sprintf(

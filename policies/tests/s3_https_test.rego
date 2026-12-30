@@ -33,7 +33,7 @@ plan_pass := {
     }
   }
 }
-test_pass if { count(s3_https.warn) == 0 with input as plan_pass }
+test_pass if { count(s3_https.deny) == 0 with input as plan_pass }
 
 plan_fail_no_policy := {
   "planned_values": {
@@ -66,7 +66,7 @@ plan_fail_no_policy := {
     }
   }
 }
-test_fail_no_policy if { some msg in s3_https.warn with input as plan_fail_no_policy }
+test_fail_no_policy if { some msg in s3_https.deny with input as plan_fail_no_policy }
 
 plan_fail_objects_not_covered := {
   "planned_values": {
@@ -99,4 +99,4 @@ plan_fail_objects_not_covered := {
     }
   }
 }
-test_fail_objects_not_covered if { some msg in s3_https.warn with input as plan_fail_objects_not_covered }
+test_fail_objects_not_covered if { some msg in s3_https.deny with input as plan_fail_objects_not_covered }

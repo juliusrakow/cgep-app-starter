@@ -90,18 +90,32 @@ resource "aws_s3_bucket_policy" "main" {
 
   policy = jsonencode({
     Version = "2012-10-17"
-    Statement = [{
-      Sid       = "DenyBucketDeletion"
-      Effect    = "Deny"
-      Principal = "*"
-      Action    = "s3:DeleteBucket"
-      Resource  = aws_s3_bucket.main.arn
-      Condition = {
-        StringNotEquals = {
-          "aws:PrincipalArn" = var.owner_arn
+    Statement = [
+      {
+        Sid       = "DenyBucketDeletion"
+        Effect    = "Deny"
+        Principal = "*"
+        Action    = "s3:DeleteBucket"
+        Resource  = aws_s3_bucket.main.arn
+        Condition = {
+          StringNotEquals = {
+            "aws:PrincipalArn" = var.owner_arn
+          }
+        }
+      },
+      {
+        Sid       = "DenyInsecureTransport",
+        Effect    = "Deny",
+        Principal = "*"
+        Action    = "s3:*",
+        Resource  = [aws_s3_bucket.main.arn, "${aws_s3_bucket.main.arn}/*"]
+        Condition = {
+          Bool = {
+            "aws:SecureTransport" = "false"
+          }
         }
       }
-    }]
+    ]
   })
 }
 

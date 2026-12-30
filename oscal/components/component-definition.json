@@ -40,6 +40,32 @@
         "description": "`aws_dynamodb_table.intake` in `main.tf`",
         "responsible-roles": [
           { "role-id": "provider", "party-uuids": ["5b89d5ee-91e3-4d63-9d45-9995956648e3"] }
+        ],
+        "control-implementations": [
+          {
+            "uuid": "e7661e02-c59d-4a1a-996f-56f78decf989",
+            "source": "https://raw.githubusercontent.com/grcwarlock/oscal-catalog-library/refs/heads/main/soc2-oscal/catalog/catalog.json",
+            "description": "Implemented SOC 2 controls.",
+            "implemented-requirements": [
+              {
+                "uuid": "9cce2de8-5a1e-4c58-b546-10b7d42fe516",
+                "control-id": "cc6-1",
+                "description": "Table is encrypted with a customer-managed key. Encryption is checked with a policy.",
+                "props": [
+                  { "name": "implementation-status", "value": "implemented" },
+                  { "name": "terraform-resource", "value": "main.tf" },
+                  { "name": "policy", "value": "dynamo_kms.rego" }
+                ],
+                "links": [
+                  {
+                    "rel": "evidence",
+                    "href": "s3://acme-health-intake-evidence-vault-3bf82f6c/runs/52693978732/evidence-52693978732-82c32480e4d5283f7588c9aeb4a103679bbb9035.tar.gz",
+                    "text": "Signed pipeline bundle containing terraform plan.json."
+                  }
+                ]
+              }
+            ]
+          }
         ]
       },
       {

@@ -103,7 +103,7 @@ SOC 2 is used as the primary framework, for these reasons:
     - [ ] Status update in OSCAL
     - [ ] Status update in writeup
 - [ ] Remove gap comments
-- [ ] Use Terraform addresses for references in OSCAL
+- [x] Use Terraform addresses for references in OSCAL
 - [ ] Reenable tfsec errors
 - [ ] Add reflection to writeup
 - [ ] Finish writeup

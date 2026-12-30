@@ -12,33 +12,3 @@ module "vault" {
 output "vault" {
   value = module.vault.id
 }
-
-moved {
-  from = aws_s3_bucket.vault
-  to = module.vault.aws_s3_bucket.main
-}
-
-moved {
-  from = aws_s3_bucket_object_lock_configuration.vault
-  to = module.vault.aws_s3_bucket_object_lock_configuration.main[0]
-}
-
-moved {
-  from = aws_s3_bucket_policy.vault
-  to = module.vault.aws_s3_bucket_policy.main
-}
-
-moved {
-  from = aws_s3_bucket_public_access_block.vault
-  to = module.vault.aws_s3_bucket_public_access_block.main
-}
-
-moved {
-  from = aws_s3_bucket_server_side_encryption_configuration.vault
-  to = module.vault.aws_s3_bucket_server_side_encryption_configuration.main
-}
-
-moved {
-  from = aws_s3_bucket_versioning.vault
-  to = module.vault.aws_s3_bucket_versioning.main[0]
-}

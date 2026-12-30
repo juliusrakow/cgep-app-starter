@@ -136,16 +136,6 @@ module "uploads" {
   key_id = aws_kms_key.main.id
 }
 
-moved {
-  from = aws_s3_bucket.uploads
-  to = module.uploads.aws_s3_bucket.main
-}
-
-moved {
-  from = aws_s3_bucket_server_side_encryption_configuration.uploads
-  to = module.uploads.aws_s3_bucket_server_side_encryption_configuration.main
-}
-
 # (Intentionally omitted: bucket policy enforcing aws:SecureTransport, versioning, lifecycle.
 #  These are the gaps the learner closes.)
 

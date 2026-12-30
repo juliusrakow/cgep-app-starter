@@ -6,13 +6,3 @@ module "tfstate" {
   key_id = aws_kms_key.main.id
   versioning = true
 }
-
-moved {
-  from = aws_s3_bucket.tfstate
-  to = module.tfstate.aws_s3_bucket.main
-}
-
-moved {
-  from = aws_s3_bucket_versioning.tfstate
-  to = module.tfstate.aws_s3_bucket_versioning.main[0]
-}

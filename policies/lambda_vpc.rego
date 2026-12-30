@@ -27,7 +27,7 @@ good(lambda) if {
   count(vpc.subnet_ids) > 0
 }
 
-warn contains msg if {
+deny contains msg if {
 	some lambda in resources["aws_lambda_function"]
   not good(lambda)
 	msg := sprintf(

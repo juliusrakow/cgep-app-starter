@@ -30,7 +30,7 @@ plan_pass := {
     }
   }
 }
-test_pass if { count(lambda_vpc.warn) == 0 with input as plan_pass }
+test_pass if { count(lambda_vpc.deny) == 0 with input as plan_pass }
 
 plan_fail_no_config := {
   "planned_values": {
@@ -50,7 +50,7 @@ plan_fail_no_config := {
     }
   }
 }
-test_fail_no_config if { some msg in lambda_vpc.warn with input as plan_fail_no_config }
+test_fail_no_config if { some msg in lambda_vpc.deny with input as plan_fail_no_config }
 
 plan_fail_config_empty := {
   "planned_values": {
@@ -77,4 +77,4 @@ plan_fail_config_empty := {
     }
   }
 }
-test_fail_config_empty if { some msg in lambda_vpc.warn with input as plan_fail_config_empty }
+test_fail_config_empty if { some msg in lambda_vpc.deny with input as plan_fail_config_empty }

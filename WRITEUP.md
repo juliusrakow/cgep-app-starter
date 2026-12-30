@@ -66,8 +66,8 @@ SOC 2 is used as the primary framework, for these reasons:
     - [x] Policy tested (passing and failing tests)
     - [x] Policy generates warning
     - [x] Status update in writeup
-    - [ ] Switch policy to error
-    - [ ] Terraform change
+    - [x] Switch policy to error
+    - [x] Terraform change
     - [ ] Evidence link in OSCAL
     - [ ] Status update in OSCAL
     - [ ] Status update in writeup

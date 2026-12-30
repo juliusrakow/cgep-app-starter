@@ -37,11 +37,6 @@ resource "aws_s3_bucket_versioning" "main" {
   versioning_configuration { status = "Enabled" }
 }
 
-moved {
-  from = aws_s3_bucket_versioning.main[0]
-  to = aws_s3_bucket_versioning.main
-}
-
 resource "aws_s3_bucket_object_lock_configuration" "main" {
   count = var.object_lock ? 1 : 0
 

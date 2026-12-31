@@ -14,5 +14,5 @@ import rego.v1
 
 deny contains msg if {
 	not resources.aws_cloudtrail
-	msg := "No CloudTrail resource found."
+	msg := "Control CC7.2: No CloudTrail resource found."
 }

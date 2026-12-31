@@ -22,7 +22,7 @@ deny contains msg if {
 	some r in resources.aws_dynamodb_table
 	not encryption_good(r)
 	msg := sprintf(
-		"aws_dynamodb_table `%s` has no `server_side_encryption_configuration` or it is misdefined. Remediation: add SSE configuration block.",
+		"Control CC6.1: aws_dynamodb_table `%s` has no `server_side_encryption_configuration` or it is misdefined. Remediation: add SSE configuration block.",
 		[r.address],
 	)
 }

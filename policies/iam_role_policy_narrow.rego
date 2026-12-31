@@ -25,7 +25,7 @@ deny contains msg if {
 	contains(action, "*")
 
 	msg := sprintf(
-		"aws_iam_role_policy `%s` contains blanket allows for all actions of a service. Remediation: Specifiy the needed actions invididually.",
+		"Control CC6.3: aws_iam_role_policy `%s` contains blanket allows for all actions of a service. Remediation: Specifiy the needed actions invididually.",
 		[policy.address],
 	)
 }

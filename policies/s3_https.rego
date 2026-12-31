@@ -28,7 +28,7 @@ deny contains msg if {
 	some bucket in resources.aws_s3_bucket
 	not policy_good(bucket.values.bucket)
 	msg := sprintf(
-		"aws_s3_bucket `%s` allows requests with insecure transport (or the bucket policy is not recognised). Remediation: add bucket policy denying requests with insecure transport.",
+		"Control CC6.7: aws_s3_bucket `%s` allows requests with insecure transport (or the bucket policy is not recognised). Remediation: add bucket policy denying requests with insecure transport.",
 		[bucket.address],
 	)
 }

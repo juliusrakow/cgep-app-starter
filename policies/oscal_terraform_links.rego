@@ -39,7 +39,7 @@ deny contains msg if {
 	}
 
 	msg := sprintf(
-		"%s %s: prop \"terraform-resource\" does not resolve to a Terraform resource. Remediation: Use the prop to reference a Terraform resource or remove.",
+		"Control CC6.1: %s %s: prop \"terraform-resource\" does not resolve to a Terraform resource. Remediation: Use the prop to reference a Terraform resource or remove.",
 		[reference.type, reference.uuid],
 	)
 }
@@ -49,7 +49,7 @@ deny contains msg if {
 	not base_address(resource.address) in {reference.value | some reference in references}
 
 	msg := sprintf(
-		"Terraform resource %s: not referenced in OSCAL. Remediation: Document the resource in an OSCAL component.",
+		"Control CC6.1: Terraform resource %s: not referenced in OSCAL. Remediation: Document the resource in an OSCAL component.",
 		[resource.address],
 	)
 }

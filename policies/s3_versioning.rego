@@ -23,7 +23,7 @@ deny contains msg if {
 	some bucket in resources.aws_s3_bucket
 	not good(bucket.values.bucket)
 	msg := sprintf(
-		"aws_s3_bucket `%s` has versioning disabled. Remediation: Enable versioning for this bucket.",
+		"Control A1.2: aws_s3_bucket `%s` has versioning disabled. Remediation: Enable versioning for this bucket.",
 		[bucket.address],
 	)
 }

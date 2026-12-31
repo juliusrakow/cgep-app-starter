@@ -24,7 +24,7 @@ deny contains msg if {
 	}
 
 	msg := sprintf(
-		"aws_apigatewayv2_stage `%s` is not logging access (completely). Remediation: Add access_log_settings and include all required fields.",
+		"Control CC7.2: aws_apigatewayv2_stage `%s` is not logging access (completely). Remediation: Add access_log_settings and include all required fields.",
 		[stage.address],
 	)
 }
@@ -38,7 +38,7 @@ deny contains msg if {
 	}
 
 	msg := sprintf(
-		"aws_apigatewayv2_stage `%s` is not rate limited. Remediation: Add rate-limiting (throttling_burst_limit, throttling_rate_limit) to the resource.",
+		"Control CC7.2: aws_apigatewayv2_stage `%s` is not rate limited. Remediation: Add rate-limiting (throttling_burst_limit, throttling_rate_limit) to the resource.",
 		[stage.address],
 	)
 }

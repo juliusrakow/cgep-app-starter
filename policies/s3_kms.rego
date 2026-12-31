@@ -25,7 +25,7 @@ deny contains msg if {
 	some bucket in resources.aws_s3_bucket
 	not encryption_good(bucket.values.bucket)
 	msg := sprintf(
-		"aws_s3_bucket `%s` has no `aws_s3_bucket_server_side_encryption_configuration` or it is misdefined. Remediation: add SSE configuration referencing this bucket.",
+		"Control CC6.1: aws_s3_bucket `%s` has no `aws_s3_bucket_server_side_encryption_configuration` or it is misdefined. Remediation: add SSE configuration referencing this bucket.",
 		[bucket.address],
 	)
 }

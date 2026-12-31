@@ -1,19 +1,65 @@
 # cgep-app-starter
 
-> Patient Intake API for "Acme Health". The deliberately-flawed workload your **CGE-P capstone** wraps with GRC controls.
+> Patient Intake API for "Acme Health". The completed project for my **CGE-P capstone**.
 
 ## What this is
 
-A minimal AWS workload: VPC, Lambda, API Gateway, DynamoDB, S3. It ingests patient intake submissions over HTTPS. Think of it as a system you have just inherited from an engineering team and been asked to make audit-defensible.
+A minimal AWS workload: VPC, Lambda, API Gateway, DynamoDB, S3. It ingests patient intake submissions over HTTPS.
 
-This repository ships **non-compliant on purpose**. Your job in the capstone is not to rewrite this app. Your job is to wrap it with the four CGE-P layers (Terraform GRC baseline, Rego policies, GitHub Actions evidence pipeline, OSCAL component) so the same workload becomes audit-defensible against HIPAA, SOC 2, and CMMC L2.
+This repository started out non-compliant on purpose but has been made compliant.
+This is a fork from [GRCEngClub/cgep-app-starter](https://github.com/GRCEngClub/cgep-app-starter).
 
-## The deploy gate
+## How to verify and grade
 
-If you cannot deploy this starter, you cannot pass the capstone. Real GRC engineers inherit working systems. Step zero is making the system run.
+### 1. Know what to expect
+
+Start with the write-up (WRITEUP.md) to:
+
+- Get an overview
+- See what is implemented and what is not
+- Trace the design decisions and trade-offs
+
+### 2. Sample the gaps and verify the check and the fix
+
+Pick a gap from the table in the write-up and check that
+
+- the given policy checks for the gap
+- the policy is tested (`tests/*_test.rego` for `*.rego` in `policies/`)
+- the Terraform resource has been changed and the gap is actually closed
+
+### 3. Verify the pipeline design and passed and failed executions
+
+Open `.github/workflows/grc-gate.yml` to check that the pipeline has the required stages for Plan, Check, Apply, Sign, and Upload.
+Then find the passing and failing pull requests and their related pipeline runs in the write-up (or directly in the repository) and assess their pipeline logs.
+
+### 4. Verify an evidence bundle
+
+Pick a pipeline run from the last 30 days (e.g. the one for the passing pull request from the write-up).
+Check the logs to find the evidence bundle.
+Download and verify the evidence bundle from S3 using the `verify-evidence.sh` script:
 
 ```bash
-git clone https://github.com/GRCEngClub/cgep-app-starter
+bash scripts/verify-evidence.sh <run_id> --vault acme-health-intake-evidence-vault-3bf82f6c
+```
+
+If it says `CHAIN INTACT`, the evidence checks out.
+
+### 5. Verify the documentation in OSCAL
+
+Open `oscal/components/component-definition.json` and verify that the components match the deployment.
+A policy also checks for this.
+Pick a component with an implemented control (e.g. for CloudTrail).
+Verify the status by checking if it is implemented in the linked Terraform resources.
+Verify the linked evidence bundle as described above.
+
+Validate the OSCAL files with trestle after adding them to the trestle file structure (not committed as part of this repository).
+
+### 6. Deploy and poke around as needed
+
+Deploy the repository for any further assessment using the steps below:
+
+```bash
+git clone https://github.com/juliusrakow/cgep-app-starter
 cd cgep-app-starter
 
 # Confirm you're authenticated to the right account:
@@ -22,8 +68,6 @@ make creds AWS_PROFILE=<your-sandbox-profile>
 make deploy AWS_PROFILE=<your-sandbox-profile>
 make test    AWS_PROFILE=<your-sandbox-profile>
 ```
-
-> **AWS SSO note:** if your profile is SSO-based, Terraform's AWS provider can fail to read it directly with `failed to find SSO session section`. The Makefile's `eval $(aws configure export-credentials)` pattern handles this. If you're running `terraform` commands by hand, do the same export first.
 
 Expected output of `make test`:
 
@@ -36,45 +80,6 @@ Expected output of `make test`:
 
 When you're done exploring: `make destroy`.
 
-## What you build on top
-
-Fork the repo into your own `cgep-capstone` and add:
-
-1. **Layer 1 — GRC baseline (Terraform).** KMS keys, an S3 evidence vault with Object Lock, a CloudTrail trail. Bring this starter's data stores under your CMK.
-2. **Layer 2 — OPA policy suite (Rego).** Five or more policies that catch the named gaps in [GAPS.md](GAPS.md). Each policy maps to at least one control from the framework you choose.
-3. **Layer 3 — GitHub Actions pipeline.** Plan → Conftest gate → apply → Cosign sign → upload to vault.
-4. **Layer 4 — OSCAL component.** A `component-definition.json` describing how your governed system implements its controls.
-
-Full brief: `docs/labs/07_01_capstone_brief.md` in the course content repo.
-
-## Framework mapping is required
-
-Your capstone must declare a primary framework: **HIPAA Security Rule**, **SOC 2 Trust Services Criteria**, or **CMMC Level 2**. Every policy carries at least one control ID from your chosen framework. Your OSCAL component's `control-implementations` reference your framework's catalog.
-
-A starter mapping is in [FRAMEWORKS.md](FRAMEWORKS.md). It is not the only valid mapping. You're expected to defend yours.
-
-## Cost
-
-Roughly $0 if destroyed within an hour. Lambda + API Gateway + DynamoDB + S3 are all pay-per-use, and an empty deployment generates no traffic. CloudTrail (which you add) costs cents.
-
-## Layout
-
-```
-cgep-app-starter/
-├── README.md            # this file
-├── WORKLOAD.md          # what the API does
-├── GAPS.md              # the named flaws your policies must catch
-├── FRAMEWORKS.md        # HIPAA / SOC 2 / CMMC mapping primer
-├── Makefile             # make deploy | test | destroy
-├── terraform/
-│   ├── main.tf
-│   ├── variables.tf
-│   ├── outputs.tf
-│   └── lambda/handler.py
-└── test/
-    └── intake.sh
-```
-
 ## License
 
-MIT. Fork freely. Submissions remain learners' own work.
+MIT.

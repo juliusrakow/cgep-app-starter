@@ -91,3 +91,7 @@ plan_fail_keys_not_managed_by_kms := {
 }
 
 test_keys_not_managed_by_kms_fails if some msg in s3_kms.deny with terraform as plan_fail_keys_not_managed_by_kms
+
+plan_fail_unknown_name.planned_values.root_module.resources := [{"address": "aws_s3_bucket.new", "type": "aws_s3_bucket", "values": {}}]
+
+test_fail_unknown_name if count(s3_kms.deny) == 1 with terraform as plan_fail_unknown_name

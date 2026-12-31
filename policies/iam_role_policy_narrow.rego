@@ -29,3 +29,10 @@ deny contains msg if {
 		[policy.address],
 	)
 }
+
+# The content is unknown on a plan without state: fail closed
+deny contains msg if {
+	some policy in resources.aws_iam_role_policy
+	not policy.values.policy
+	msg := sprintf("Control CC6.3: aws_iam_role_policy `%s` cannot be checked because its content is unknown until apply.", [policy.address])
+}

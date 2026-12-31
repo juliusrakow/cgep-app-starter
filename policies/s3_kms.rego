@@ -23,7 +23,9 @@ encryption_good(bucket_id) if {
 
 deny contains msg if {
 	some bucket in resources.aws_s3_bucket
-	not encryption_good(bucket.values.bucket)
+
+	# The name is unknown on a plan without state: fail closed
+	not encryption_good(object.get(bucket.values, "bucket", ""))
 	msg := sprintf(
 		"Control CC6.1: aws_s3_bucket `%s` has no `aws_s3_bucket_server_side_encryption_configuration` or it is misdefined. Remediation: add SSE configuration referencing this bucket.",
 		[bucket.address],

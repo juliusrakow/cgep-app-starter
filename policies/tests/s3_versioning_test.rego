@@ -83,3 +83,7 @@ plan_fail_versioning_not_enabled := {
 }
 
 test_fail_versioning_not_enabled if some msg in s3_versioning.deny with terraform as plan_fail_versioning_not_enabled
+
+plan_fail_unknown_name.planned_values.root_module.resources := [{"address": "aws_s3_bucket.new", "type": "aws_s3_bucket", "values": {}}]
+
+test_fail_unknown_name if count(s3_versioning.deny) == 1 with terraform as plan_fail_unknown_name

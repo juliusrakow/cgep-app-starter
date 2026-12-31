@@ -31,3 +31,7 @@ plan_fail_too_broad.planned_values.root_module.resources := [
 ]
 
 test_fail_too_broad if some msg in iam_role_policy_narrow.deny with terraform as plan_fail_too_broad
+
+plan_fail_unknown_policy.planned_values.root_module.resources := [{"address": "aws_iam_role_policy.new", "type": "aws_iam_role_policy", "values": {}}]
+
+test_fail_unknown_policy if count(iam_role_policy_narrow.deny) == 1 with terraform as plan_fail_unknown_policy

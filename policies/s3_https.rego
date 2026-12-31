@@ -26,7 +26,9 @@ policy_good(bucket_id) if {
 
 deny contains msg if {
 	some bucket in resources.aws_s3_bucket
-	not policy_good(bucket.values.bucket)
+
+	# The name is unknown on a plan without state: fail closed
+	not policy_good(object.get(bucket.values, "bucket", ""))
 	msg := sprintf(
 		"Control CC6.7: aws_s3_bucket `%s` allows requests with insecure transport (or the bucket policy is not recognised). Remediation: add bucket policy denying requests with insecure transport.",
 		[bucket.address],

@@ -21,7 +21,9 @@ good(bucket_id) if {
 
 deny contains msg if {
 	some bucket in resources.aws_s3_bucket
-	not good(bucket.values.bucket)
+
+	# The name is unknown on a plan without state: fail closed
+	not good(object.get(bucket.values, "bucket", ""))
 	msg := sprintf(
 		"Control A1.2: aws_s3_bucket `%s` has versioning disabled. Remediation: Enable versioning for this bucket.",
 		[bucket.address],

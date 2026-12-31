@@ -105,3 +105,7 @@ plan_fail_objects_not_covered := {
 }
 
 test_fail_objects_not_covered if some msg in s3_https.deny with terraform as plan_fail_objects_not_covered
+
+plan_fail_unknown_name.planned_values.root_module.resources := [{"address": "aws_s3_bucket.new", "type": "aws_s3_bucket", "values": {}}]
+
+test_fail_unknown_name if count(s3_https.deny) == 1 with terraform as plan_fail_unknown_name

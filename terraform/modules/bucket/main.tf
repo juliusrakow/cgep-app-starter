@@ -2,10 +2,6 @@ variable "bucket_name" {
   type = string
 }
 
-variable "key_id" {
-  type = string
-}
-
 variable "owner_arn" {
   type = string
 }
@@ -63,8 +59,7 @@ resource "aws_s3_bucket_server_side_encryption_configuration" "main" {
 
   rule {
     apply_server_side_encryption_by_default {
-      kms_master_key_id = var.key_id
-      sse_algorithm     = "aws:kms"
+      sse_algorithm     = "AES256"
     }
 
     bucket_key_enabled = true

@@ -110,7 +110,6 @@ resource "aws_dynamodb_table" "intake" {
 
   server_side_encryption {
     enabled     = true
-    kms_key_arn = aws_kms_key.main.arn
   }
 }
 
@@ -123,7 +122,6 @@ module "uploads" {
 
   bucket_name = "${local.name_prefix}-uploads-${local.suffix}"
   owner_arn   = "arn:aws:iam::${data.aws_caller_identity.current.account_id}:root"
-  key_id      = aws_kms_key.main.id
 }
 
 ######################################################################
@@ -181,7 +179,6 @@ resource "aws_iam_role_policy" "lambda_inline" {
       {
         Effect   = "Allow"
         Action   = ["kms:Decrypt", "kms:GenerateDataKey"]
-        Resource = aws_kms_key.main.arn
       }
     ]
   })
@@ -280,8 +277,6 @@ resource "aws_sqs_queue" "lambda_dlq" {
   # Keep messages for 14 days (maximum)
   message_retention_seconds  = 14 * 24 * 60 * 60
   visibility_timeout_seconds = 300
-
-  kms_master_key_id = aws_kms_key.main.id
 }
 
 ######################################################################

@@ -3,7 +3,6 @@ module "bucket" {
 
   bucket_name = "${local.name_prefix}-cloudtrail-${local.suffix}"
   owner_arn   = "arn:aws:iam::${data.aws_caller_identity.current.account_id}:root"
-  key_id      = aws_kms_key.main.id
 
   extra_policy_documents = [data.aws_iam_policy_document.trail.json]
 }
@@ -53,7 +52,6 @@ resource "aws_cloudtrail" "mgmt" {
   is_multi_region_trail         = true
   include_global_service_events = true
   enable_log_file_validation    = true
-  kms_key_id                    = aws_kms_key.main.arn
 
   depends_on = [module.bucket]
 }

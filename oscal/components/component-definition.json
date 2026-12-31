@@ -312,7 +312,6 @@
           { "role-id": "provider", "party-uuids": ["5b89d5ee-91e3-4d63-9d45-9995956648e3"] }
         ],
         "props": [
-          { "name": "terraform-resource", "value": "aws_kms_key.main" },
           { "name": "terraform-resource", "value": "module.vault.aws_s3_bucket.main" },
           { "name": "terraform-resource", "value": "module.vault.aws_s3_bucket_object_lock_configuration.main" },
           { "name": "terraform-resource", "value": "module.vault.aws_s3_bucket_policy.main" },

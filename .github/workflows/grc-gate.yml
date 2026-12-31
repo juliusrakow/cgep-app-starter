@@ -57,7 +57,7 @@ jobs:
       - name: Test policies
         run: opa test -v policies/
 
-      - name: Terraform plan
+      - name: Plan
         working-directory: ${{ env.TF_WORKING_DIR }}
         run: |
           terraform init -input=false
@@ -65,7 +65,7 @@ jobs:
           terraform plan -out=tfplan -input=false -no-color | tee plan.txt
           terraform show -json tfplan > plan.json
 
-      - name: Conftest policy gate
+      - name: Policy check
         id: conftest
         run: |
           mkdir -p evidence
@@ -100,7 +100,18 @@ jobs:
           cp "$TF_WORKING_DIR"/plan.json evidence/plan.json
           cp "$TF_WORKING_DIR"/plan.txt  evidence/plan.txt
 
-      - name: Bundle + sign + upload to vault
+      - name: Enforce gate
+        if: always()
+        run: |
+          test "${{ steps.conftest.outcome }}" = "success" \
+            && test "${{ steps.tfsec.outcome }}" = "success"
+
+      - name: Apply
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && github.run_attempt == 1
+        working-directory: ${{ env.TF_WORKING_DIR }}
+        run: terraform apply -no-color -auto-approve tfplan > /dev/null
+
+      - name: Sign & Upload
         id: sign
         if: always()
         env:
@@ -149,7 +160,6 @@ jobs:
           retention-days: 90
 
       - name: Comment on PR
-        # always(): comment on red runs too, which are the ones reviewers need to see.
         if: always() && github.event_name == 'pull_request'
         uses: peter-evans/create-or-update-comment@v4
         with:
@@ -161,14 +171,3 @@ jobs:
             - tfsec:    `${{ steps.tfsec.outcome }}`
             - Evidence: see workflow artifacts (`grc-evidence-${{ github.run_id }}`).
             - Sign + vault upload: `${{ steps.sign.outcome }}` (`s3://${{ vars.EVIDENCE_VAULT }}/runs/${{ github.run_id }}/`)
-
-      - name: Enforce gate
-        if: always()
-        run: |
-          test "${{ steps.conftest.outcome }}" = "success" \
-            && test "${{ steps.tfsec.outcome }}" = "success"
-
-      - name: Terraform apply
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && github.run_attempt == 1
-        working-directory: ${{ env.TF_WORKING_DIR }}
-        run: terraform apply -no-color -auto-approve tfplan > /dev/null

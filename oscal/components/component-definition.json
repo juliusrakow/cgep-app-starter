@@ -19,7 +19,7 @@
         "uuid": "b5d6dd63-fbf7-4b03-9bf7-990397bca493",
         "type": "network",
         "title": "Virtual Private Cloud",
-        "description": "`aws_vpc.main`, `aws_subnet.public`, ``aws_subnet.private in `main.tf`",
+        "description": "`aws_vpc.main`, `aws_subnet.public`, `aws_subnet.private` in `main.tf`",
         "responsible-roles": [
           { "role-id": "provider", "party-uuids": ["5b89d5ee-91e3-4d63-9d45-9995956648e3"] }
         ],
@@ -37,7 +37,7 @@
       {
         "uuid": "cd07e91a-5ebc-47f8-b74b-6c868c770965",
         "type": "interconnection",
-        "title": "Internet access to patient intake ",
+        "title": "Internet access to patient intake",
         "description": "`aws_internet_gateway.main`, `aws_route_table.public`, `aws_route_table_association.public` in `main.tf`",
         "responsible-roles": [
           { "role-id": "provider", "party-uuids": ["5b89d5ee-91e3-4d63-9d45-9995956648e3"] }
@@ -186,7 +186,7 @@
               {
                 "uuid": "273c49b8-435c-430f-8469-df94d729a331",
                 "control-id": "cc6-3",
-                "description": "IAM role policies specifiy the needed actions invididually. Policies do not contain blanket allows for all actions of a service.",
+                "description": "IAM role policies specify the needed actions individually. Policies do not contain blanket allows for all actions of a service.",
                 "props": [
                   { "name": "implementation-status", "value": "implemented" },
                   { "name": "terraform-resource", "value": "aws_iam_role_policy.lambda_inline" },
@@ -242,7 +242,7 @@
               {
                 "uuid": "b34dfa85-14dc-49cf-b431-23dc93665612",
                 "control-id": "cc7-2",
-                "description": "Every AWS Lambda has a dead-letter queue, limited concurrency, and x-ray tracing.",
+                "description": "Every AWS Lambda has a dead-letter queue and x-ray tracing.",
                 "props": [
                   { "name": "implementation-status", "value": "implemented" },
                   { "name": "terraform-resource", "value": "aws_lambda_function.intake" },
@@ -391,7 +391,7 @@
               {
                 "uuid": "83eb2232-d29d-4abb-b661-a33d0c059901",
                 "control-id": "cc7-2",
-                "description": "All admin accesses are logged.",
+                "description": "All admin access is logged.",
                 "props": [
                   { "name": "implementation-status", "value": "implemented" },
                   { "name": "terraform-resource", "value": "aws_cloudtrail.mgmt" }

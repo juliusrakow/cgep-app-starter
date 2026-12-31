@@ -8,19 +8,20 @@
 #   remediation: "Add an aws_s3_bucket_versioning resource for the bucket."
 
 package compliance.s3_versioning
-import rego.v1
+
 import data.util.resources
+import rego.v1
 
 good(bucket_id) if {
-    some vers in resources["aws_s3_bucket_versioning"]
-    vers.values.bucket == bucket_id
-    some conf in vers.values.versioning_configuration
-    conf.status == "Enabled"
+	some vers in resources.aws_s3_bucket_versioning
+	vers.values.bucket == bucket_id
+	some conf in vers.values.versioning_configuration
+	conf.status == "Enabled"
 }
 
 deny contains msg if {
-	some bucket in resources["aws_s3_bucket"]
-  not good(bucket.values.bucket)
+	some bucket in resources.aws_s3_bucket
+	not good(bucket.values.bucket)
 	msg := sprintf(
 		"aws_s3_bucket `%s` has versioning disabled. Remediation: Enable versioning for this bucket.",
 		[bucket.address],

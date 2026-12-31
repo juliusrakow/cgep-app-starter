@@ -9,13 +9,13 @@
 
 package compliance.lambda_compliant
 
-import rego.v1
-import future.keywords.not
 import data.util.resources
+import future.keywords.not
+import rego.v1
 
 # vpc_config
 deny contains msg if {
-	some lambda in resources["aws_lambda_function"]
+	some lambda in resources.aws_lambda_function
 	not {
 		some vpc in lambda.values.vpc_config
 		count(vpc.security_group_ids) > 0
@@ -30,7 +30,7 @@ deny contains msg if {
 # reserved_concurrent_executions
 # Stays as warn because of account limitations. See WRITEUP.md for details.
 warn contains msg if {
-	some lambda in resources["aws_lambda_function"]
+	some lambda in resources.aws_lambda_function
 	not lambda.values.reserved_concurrent_executions > 0
 	msg := sprintf(
 		"aws_s3_lambda `%s` has no or zero reserved_concurrent_executions. Remediation: Set reserved_concurrent_executions for this lambda.",
@@ -40,7 +40,7 @@ warn contains msg if {
 
 # tracing_config
 deny contains msg if {
-	some lambda in resources["aws_lambda_function"]
+	some lambda in resources.aws_lambda_function
 	not {
 		some config in lambda.values.tracing_config
 		config.mode == "Active"
@@ -53,7 +53,7 @@ deny contains msg if {
 
 # dead_letter_config
 deny contains msg if {
-	some lambda in resources["aws_lambda_function"]
+	some lambda in resources.aws_lambda_function
 	not {
 		some config in lambda.values.dead_letter_config
 		config.target_arn != ""

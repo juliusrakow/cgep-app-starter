@@ -8,15 +8,16 @@
 #   remediation: "Individually list actions in aws_iam_role_policy."
 
 package compliance.iam_role_policy_narrow
+
 import rego.v1
-import future.keywords.not
+
 import data.util.resources
 
 actions(statement) := {statement.Action} if is_string(statement.Action)
 actions(statement) := {a | some a in statement.Action} if is_array(statement.Action)
 
 deny contains msg if {
-	some policy in resources["aws_iam_role_policy"]
+	some policy in resources.aws_iam_role_policy
 
 	some statement in json.unmarshal(policy.values.policy).Statement
 	statement.Effect == "Allow"

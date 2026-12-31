@@ -8,9 +8,10 @@ plan_pass.planned_values.root_module.resources := [
 	{
 		"address": "aws_cloudtrail.mgmt",
 		"type": "aws_cloudtrail",
-		"values": {}
-	}
+		"values": {},
+	},
 ]
+
 test_pass if count(cloudtrail.deny) == 0 with terraform as plan_pass
 
 plan_fail_no_cloud_trail.planned_values.root_module.resources := []

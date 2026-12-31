@@ -9,6 +9,20 @@ A minimal AWS workload: VPC, Lambda, API Gateway, DynamoDB, S3. It ingests patie
 This repository started out non-compliant on purpose but has been made compliant.
 This is a fork from [GRCEngClub/cgep-app-starter](https://github.com/GRCEngClub/cgep-app-starter).
 
+## Prerequisites
+
+To deploy and test:
+
+- An AWS sandbox account and an AWS CLI v2 profile with administrator access
+- Terraform 1.10 or later
+- `make`, `bash`, `curl`, and `python3`
+
+To verify evidence, policies, and OSCAL files:
+
+- Cosign (tested with 3.1.7)
+- OPA (tested with 1.23.3) and Conftest (tested with 0.71.1)
+- compliance-trestle (tested with 5.2.2)
+
 ## How to verify and grade
 
 ### 1. Know what to expect

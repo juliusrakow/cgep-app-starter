@@ -53,6 +53,7 @@ resource "aws_cloudtrail" "mgmt" {
   is_multi_region_trail         = true
   include_global_service_events = true
   enable_log_file_validation    = true
+  kms_key_id                    = aws_kms_key.main.arn
 
   depends_on = [module.bucket]
 }

@@ -22,7 +22,7 @@ resource "aws_kms_key" "main" {
         Principal = {
           Service = "cloudtrail.amazonaws.com"
         }
-        Action   = ["kms:GenerateDataKey*", "kms:Decrypt"]
+        Action   = ["kms:GenerateDataKey*", "kms:Decrypt", "kms:DescribeKey"]
         Resource = "*"
         Condition = {
           StringEquals = {

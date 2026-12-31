@@ -1,9 +1,5 @@
 ######################################################################
 # Acme Health — Patient Intake API (CGE-P Capstone Starter)
-#
-# This is the workload your capstone repo wraps with GRC controls.
-# It is INTENTIONALLY non-compliant. See GAPS.md for the named flaws
-# your Rego policies + Terraform overrides are expected to remediate.
 ######################################################################
 
 terraform {

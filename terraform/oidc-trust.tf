@@ -53,7 +53,7 @@ resource "aws_iam_role_policy" "gate" {
       {
         Effect   = "Allow"
         Action   = ["s3:PutObject", "s3:DeleteObject"]
-        Resource = "arn:aws:s3:::acme-health-intake-tfstate-744239592131/cgep-app-starter/terraform.tfstate.tflock"
+        Resource = "${module.tfstate.arn}/cgep-app-starter/terraform.tfstate.tflock"
       },
       {
         Effect   = "Allow"

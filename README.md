@@ -65,9 +65,14 @@ cd cgep-app-starter
 # Confirm you're authenticated to the right account:
 make creds AWS_PROFILE=<your-sandbox-profile>
 
+# Use your local state instead of my S3 state bucket
+printf 'terraform {\n  backend "local" {}\n}\n' > terraform/backend_override.tf
+
 make deploy AWS_PROFILE=<your-sandbox-profile>
 make test    AWS_PROFILE=<your-sandbox-profile>
 ```
+
+Deploy fails if your account already has a GitHub OIDC provider.
 
 Expected output of `make test`:
 
@@ -79,6 +84,7 @@ Expected output of `make test`:
 ```
 
 When you're done exploring: `make destroy`.
+This will delete everything in the deployment except the protected or non-empty buckets.
 
 ## License
 

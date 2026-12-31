@@ -11,8 +11,8 @@ package compliance.oscal_terraform_links
 
 import data.util.all_resources
 import data.util.oscal
-import rego.v1
 import future.keywords.not
+import rego.v1
 
 references contains {"type": "Component", "uuid": component.uuid, "value": prop.value} if {
 	some component in oscal["component-definition"].components

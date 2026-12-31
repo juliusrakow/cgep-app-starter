@@ -9,10 +9,9 @@
 
 package compliance.apigateway
 
-import rego.v1
-
 import data.util.resources
 import future.keywords.not
+import rego.v1
 
 # plan_pass.planned_values.root_module.resources := [
 # 	{

@@ -34,7 +34,7 @@ ACTUAL=$($SHASUM "${BUNDLE}" | awk '{print $1}')
 # 2. Authenticity + timestamp
 cosign verify-blob \
   --bundle "${BUNDLE}.sig.bundle" \
-  --certificate-identity-regexp '.*' \
+  --certificate-identity-regexp '^https://github\.com/juliusrakow/cgep-app-starter/*' \
   --certificate-oidc-issuer 'https://token.actions.githubusercontent.com' \
   "${BUNDLE}"
 

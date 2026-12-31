@@ -9,5 +9,6 @@ module "vault" {
 }
 
 output "vault" {
-  value = module.vault.id
+  value       = module.vault.id
+  description = "S3 bucket holding the signed evidence bundles."
 }

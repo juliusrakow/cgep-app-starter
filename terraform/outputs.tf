@@ -14,13 +14,16 @@ output "uploads_bucket" {
 }
 
 output "lambda_function_name" {
-  value = aws_lambda_function.intake.function_name
+  value       = aws_lambda_function.intake.function_name
+  description = "Name of the intake Lambda function."
 }
 
 output "vpc_id" {
-  value = aws_vpc.main.id
+  value       = aws_vpc.main.id
+  description = "ID of the workload VPC."
 }
 
 output "private_subnet_ids" {
-  value = aws_subnet.private[*].id
+  value       = aws_subnet.private[*].id
+  description = "IDs of the private subnets the Lambda runs in."
 }

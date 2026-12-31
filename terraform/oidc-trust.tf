@@ -1,5 +1,12 @@
-variable "github_org" { type = string }
-variable "github_repo" { type = string }
+variable "github_org" {
+  type        = string
+  description = "GitHub user or organisation whose workflows may assume the pipeline roles."
+}
+
+variable "github_repo" {
+  type        = string
+  description = "GitHub repository whose workflows may assume the pipeline roles."
+}
 
 resource "aws_iam_openid_connect_provider" "github" {
   url             = "https://token.actions.githubusercontent.com"
@@ -34,7 +41,10 @@ resource "aws_iam_role_policy_attachment" "readonly" {
   policy_arn = "arn:aws:iam::aws:policy/ReadOnlyAccess"
 }
 
-output "gate_role_arn" { value = aws_iam_role.grc_gate.arn }
+output "gate_role_arn" {
+  value       = aws_iam_role.grc_gate.arn
+  description = "Role assumed by pipeline runs outside main."
+}
 
 # Every run: evidence upload and state lock
 resource "aws_iam_role_policy" "gate" {
@@ -121,4 +131,7 @@ resource "aws_iam_role_policy" "pipeline" {
   })
 }
 
-output "apply_role_arn" { value = aws_iam_role.grc_apply.arn }
+output "apply_role_arn" {
+  value       = aws_iam_role.grc_apply.arn
+  description = "Role assumed by pipeline runs on main."
+}

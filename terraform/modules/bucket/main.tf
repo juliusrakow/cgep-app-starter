@@ -1,18 +1,29 @@
+terraform {
+  required_version = ">= 1.6"
+  required_providers {
+    aws = { source = "hashicorp/aws", version = "~> 5.0" }
+  }
+}
+
 variable "bucket_name" {
-  type = string
+  description = "Globally unique name of the bucket."
+  type        = string
 }
 
 variable "key_id" {
-  type = string
+  description = "ID of the KMS key that encrypts the bucket."
+  type        = string
 }
 
 variable "owner_arn" {
-  type = string
+  description = "ARN of the only principal allowed to delete the bucket."
+  type        = string
 }
 
 variable "object_lock" {
-  type    = bool
-  default = false
+  description = "Whether to enable Object Lock. Can only be set at bucket creation."
+  type        = bool
+  default     = false
 }
 
 variable "retention_days" {
@@ -119,9 +130,11 @@ resource "aws_s3_bucket_policy" "main" {
 }
 
 output "id" {
-  value = aws_s3_bucket.main.id
+  description = "Name of the bucket."
+  value       = aws_s3_bucket.main.id
 }
 
 output "arn" {
-  value = aws_s3_bucket.main.arn
+  description = "ARN of the bucket."
+  value       = aws_s3_bucket.main.arn
 }

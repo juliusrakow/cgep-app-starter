@@ -195,6 +195,7 @@ resource "aws_lambda_function" "intake" {
   filename         = data.archive_file.handler.output_path
   source_code_hash = data.archive_file.handler.output_base64sha256
   timeout          = 10
+  kms_key_arn      = aws_kms_key.main.arn
 
   environment {
     variables = {
@@ -337,6 +338,7 @@ resource "aws_apigatewayv2_stage" "default" {
 resource "aws_cloudwatch_log_group" "api_logs" {
   name              = "/aws/apigateway/my-http-api"
   retention_in_days = 30
+  kms_key_id        = aws_kms_key.main.arn
 }
 
 resource "aws_lambda_permission" "apigw" {

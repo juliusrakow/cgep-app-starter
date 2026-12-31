@@ -27,6 +27,12 @@ variable "retention_days" {
   }
 }
 
+variable "extra_policy_documents" {
+  type        = list(string)
+  default     = []
+  description = "Additional policy documents (JSON) to merge into the bucket policy."
+}
+
 resource "aws_s3_bucket" "main" {
   bucket              = var.bucket_name
   object_lock_enabled = var.object_lock # MUST be set at bucket creation
@@ -73,38 +79,43 @@ resource "aws_s3_bucket_public_access_block" "main" {
   restrict_public_buckets = true
 }
 
+data "aws_iam_policy_document" "main" {
+  source_policy_documents = concat([
+    jsonencode({
+      Version = "2012-10-17"
+      Statement = [
+        {
+          Sid       = "DenyBucketDeletion"
+          Effect    = "Deny"
+          Principal = "*"
+          Action    = "s3:DeleteBucket"
+          Resource  = aws_s3_bucket.main.arn
+          Condition = {
+            StringNotEquals = {
+              "aws:PrincipalArn" = var.owner_arn
+            }
+          }
+        },
+        {
+          Sid       = "DenyInsecureTransport"
+          Effect    = "Deny"
+          Principal = "*"
+          Action    = "s3:*"
+          Resource  = [aws_s3_bucket.main.arn, "${aws_s3_bucket.main.arn}/*"]
+          Condition = {
+            Bool = {
+              "aws:SecureTransport" = "false"
+            }
+          }
+        }
+      ]
+    })
+  ], var.extra_policy_documents)
+}
+
 resource "aws_s3_bucket_policy" "main" {
   bucket = aws_s3_bucket.main.id
-
-  policy = jsonencode({
-    Version = "2012-10-17"
-    Statement = [
-      {
-        Sid       = "DenyBucketDeletion"
-        Effect    = "Deny"
-        Principal = "*"
-        Action    = "s3:DeleteBucket"
-        Resource  = aws_s3_bucket.main.arn
-        Condition = {
-          StringNotEquals = {
-            "aws:PrincipalArn" = var.owner_arn
-          }
-        }
-      },
-      {
-        Sid       = "DenyInsecureTransport",
-        Effect    = "Deny",
-        Principal = "*"
-        Action    = "s3:*",
-        Resource  = [aws_s3_bucket.main.arn, "${aws_s3_bucket.main.arn}/*"]
-        Condition = {
-          Bool = {
-            "aws:SecureTransport" = "false"
-          }
-        }
-      }
-    ]
-  })
+  policy = data.aws_iam_policy_document.main.json
 }
 
 output "id" {

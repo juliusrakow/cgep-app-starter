@@ -267,8 +267,8 @@ resource "aws_iam_role_policy" "lambda_dlq" {
     Version = "2012-10-17"
     Statement = [
       {
-        Effect = "Allow"
-        Action = [ "sqs:SendMessage"]
+        Effect   = "Allow"
+        Action   = ["sqs:SendMessage"]
         Resource = aws_sqs_queue.lambda_dlq.arn
       }
     ]
@@ -280,7 +280,7 @@ resource "aws_sqs_queue" "lambda_dlq" {
   name = "lambda-failures-dlq"
 
   # Keep messages for 14 days (maximum)
-  message_retention_seconds = 14 * 24 * 60 * 60
+  message_retention_seconds  = 14 * 24 * 60 * 60
   visibility_timeout_seconds = 300
 
   kms_master_key_id = aws_kms_key.main.id

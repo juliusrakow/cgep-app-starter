@@ -91,7 +91,7 @@ SOC 2 is used as the primary framework, for these reasons:
     - [x] Evidence link in OSCAL
     - [x] Status update in OSCAL
     - [x] Status update in writeup
-- [ ] Implement CloudTrail
+- [x] Implement CloudTrail
 - [ ] Gap 8: API Gateway
     - [ ] Policy defined
     - [ ] Policy tested (passing and failing tests)
@@ -125,6 +125,10 @@ The following gaps were identified in the past. Here is their status and where t
 | GAP-06 | No reserved concurrency, no DLQ, no X-Ray. | `aws_lambda_function.intake` | CC7.2 *Monitoring for security events* | closed | `main.tf`, `lambda_compliant.rego` |
 | GAP-07 | Lambda IAM role has `dynamodb:*` and `s3:*` on the workload resources. Wildly over-broad. | `aws_iam_role_policy.lambda_inline` | CC6.3 *Termination / role change access removal* | closed | `main.tf#aws_iam_role_policy.lambda_inline`, `iam_role_policy_narrow.rego` |
 | GAP-08 | API Gateway has no access logging, no throttling, no WAF. | `aws_apigatewayv2_stage.default` | CC7.2 *Monitoring for security events* | <mark>todo</mark> | — |
+
+Additionally, the following controls are implemented:
+
+- CC7.2 *Monitoring for security events* using AWS CloudTrail for logging administrative accesses. Implemented as `aws_cloudtrail.mgmt`, checked with `cloudtrail.rego`.
 
 ## Design decisions
 

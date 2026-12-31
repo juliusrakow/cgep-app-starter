@@ -328,6 +328,48 @@
           { "name": "terraform-resource", "value": "module.tfstate.aws_s3_bucket_versioning.main" },
           { "name": "terraform-resource", "value": "random_id.suffix" }
         ]
+      },
+      {
+        "uuid": "2044f50b-a1fe-4ba7-bb69-0820bcb6bb5d",
+        "type": "software",
+        "title": "AWS CloudTrail logging",
+        "description": "AWS CloudTrail logging.",
+        "responsible-roles": [
+          { "role-id": "provider", "party-uuids": ["5b89d5ee-91e3-4d63-9d45-9995956648e3"] }
+        ],
+        "props": [
+          { "name": "terraform-resource", "value": "aws_cloudtrail.mgmt" },
+          { "name": "terraform-resource", "value": "module.bucket.aws_s3_bucket.main" },
+          { "name": "terraform-resource", "value": "module.bucket.aws_s3_bucket_policy.main" },
+          { "name": "terraform-resource", "value": "module.bucket.aws_s3_bucket_public_access_block.main" },
+          { "name": "terraform-resource", "value": "module.bucket.aws_s3_bucket_server_side_encryption_configuration.main" },
+          { "name": "terraform-resource", "value": "module.bucket.aws_s3_bucket_versioning.main" }
+        ],
+        "control-implementations": [
+          {
+            "uuid": "55e9db98-2382-4fec-bb78-b05b8b7af9da",
+            "source": "https://raw.githubusercontent.com/grcwarlock/oscal-catalog-library/refs/heads/main/soc2-oscal/catalog/catalog.json",
+            "description": "Implemented SOC 2 controls.",
+            "implemented-requirements": [
+              {
+                "uuid": "83eb2232-d29d-4abb-b661-a33d0c059901",
+                "control-id": "cc7-2",
+                "description": "All admin accesses are logged.",
+                "props": [
+                  { "name": "implementation-status", "value": "implemented" },
+                  { "name": "terraform-resource", "value": "aws_cloudtrail.mgmt" }
+                ],
+                "links": [
+                  {
+                    "rel": "evidence",
+                    "href": "",
+                    "text": "Signed pipeline bundle containing terraform plan.json."
+                  }
+                ]
+              }
+            ]
+          }
+        ]
       }
     ]
   }

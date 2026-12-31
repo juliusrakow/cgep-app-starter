@@ -99,7 +99,7 @@ SOC 2 is used as the primary framework, for these reasons:
     - [x] Status update in writeup
     - [x] Switch policy to error
     - [x] Terraform change
-    - [ ] Evidence link in OSCAL
+    - [x] Evidence link in OSCAL
     - [x] Status update in OSCAL
     - [x] Status update in writeup
 - [x] Remove gap comments

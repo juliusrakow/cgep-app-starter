@@ -273,7 +273,34 @@
           { "name": "terraform-resource", "value": "aws_apigatewayv2_integration.lambda" },
           { "name": "terraform-resource", "value": "aws_apigatewayv2_route.intake" },
           { "name": "terraform-resource", "value": "aws_apigatewayv2_stage.default" },
-          { "name": "terraform-resource", "value": "aws_lambda_permission.apigw" }
+          { "name": "terraform-resource", "value": "aws_lambda_permission.apigw" },
+          { "name": "terraform-resource", "value": "aws_cloudwatch_log_group.api_logs" }
+        ],
+        "control-implementations": [
+          {
+            "uuid": "90faa5fd-e5fd-455c-943d-0eea3c18c1c3",
+            "source": "https://raw.githubusercontent.com/grcwarlock/oscal-catalog-library/refs/heads/main/soc2-oscal/catalog/catalog.json",
+            "description": "Implemented SOC 2 controls.",
+            "implemented-requirements": [
+              {
+                "uuid": "1a2564a2-3a87-408c-adaf-8880c0604854",
+                "control-id": "cc7-2",
+                "description": "API requests are logged and rate-limited. Configuration is checked with a policy.",
+                "props": [
+                  { "name": "implementation-status", "value": "implemented" },
+                  { "name": "terraform-resource", "value": "aws_cloudwatch_log_group.api_logs" },
+                  { "name": "policy", "value": "apigateway.rego" }
+                ],
+                "links": [
+                  {
+                    "rel": "evidence",
+                    "href": "",
+                    "text": "Signed pipeline bundle containing terraform plan.json."
+                  }
+                ]
+              }
+            ]
+          }
         ]
       },
       {

@@ -92,16 +92,16 @@ SOC 2 is used as the primary framework, for these reasons:
     - [x] Status update in OSCAL
     - [x] Status update in writeup
 - [x] Implement CloudTrail
-- [ ] Gap 8: API Gateway
-    - [ ] Policy defined
-    - [ ] Policy tested (passing and failing tests)
-    - [ ] Policy generates warning
-    - [ ] Status update in writeup
-    - [ ] Switch policy to error
-    - [ ] Terraform change
+- [x] Gap 8: API Gateway
+    - [x] Policy defined
+    - [x] Policy tested (passing and failing tests)
+    - [x] Policy generates warning
+    - [x] Status update in writeup
+    - [x] Switch policy to error
+    - [x] Terraform change
     - [ ] Evidence link in OSCAL
-    - [ ] Status update in OSCAL
-    - [ ] Status update in writeup
+    - [x] Status update in OSCAL
+    - [x] Status update in writeup
 - [ ] Remove gap comments
 - [x] Use Terraform addresses for references in OSCAL
 - [ ] Reenable tfsec errors
@@ -115,7 +115,7 @@ SOC 2 is used as the primary framework, for these reasons:
 
 The following gaps were identified in the past. Here is their status and where they are fixed:
 
-| ID | Gap | Where | Relevant SOC 2 control | Status (todo/warn/closed) | Fixed in (Terraform/Rego/organisational) |
+| ID | Gap | Where | Relevant SOC 2 control | Status (open/warn/closed) | Fixed in (Terraform/Rego/organisational) |
 |---|---|---|---|---|---|
 | GAP-01 | S3 uploads bucket relies on AWS-managed SSE-S3 (the 2023 default) instead of SSE-KMS with a customer CMK. PHI keys are not under customer custody. | `aws_s3_bucket.uploads` | CC6.1 *Logical access security measures* | closed | `modules/bucket/main.tf`, `s3_kms.rego` |
 | GAP-02 | DynamoDB submissions table uses the AWS-owned default encryption key, not a CMK you control. | `aws_dynamodb_table.intake` | CC6.1 *Logical access security measures* | closed | `main.tf`, `dynamo_kms.rego` |
@@ -124,7 +124,8 @@ The following gaps were identified in the past. Here is their status and where t
 | GAP-05 | Lambda runs in the default Lambda environment, not in the VPC the starter provisions. | `aws_lambda_function.intake` | CC6.6 *Logical access restricted from threats* | closed | `main.tf`, `lambda_compliant.rego` |
 | GAP-06 | No reserved concurrency, no DLQ, no X-Ray. | `aws_lambda_function.intake` | CC7.2 *Monitoring for security events* | closed | `main.tf`, `lambda_compliant.rego` |
 | GAP-07 | Lambda IAM role has `dynamodb:*` and `s3:*` on the workload resources. Wildly over-broad. | `aws_iam_role_policy.lambda_inline` | CC6.3 *Termination / role change access removal* | closed | `main.tf#aws_iam_role_policy.lambda_inline`, `iam_role_policy_narrow.rego` |
-| GAP-08 | API Gateway has no access logging, no throttling, no WAF. | `aws_apigatewayv2_stage.default` | CC7.2 *Monitoring for security events* | <mark>todo</mark> | — |
+| GAP-08a | API Gateway has no access logging, no throttling. | `aws_apigatewayv2_stage.default` | CC7.2 *Monitoring for security events* | closed | `main.tf#aws_apigatewayv2_stage.default`, `apigateway.rego` |
+| GAP-08b | API Gateway has no WAF. | `aws_apigatewayv2_stage.default` | CC7.2 *Monitoring for security events* | open | — |
 
 Additionally, the following controls are implemented:
 
@@ -171,3 +172,12 @@ Name the run ID an assessor can verify.</mark>
 
 The AWS account in use has a limit of 10 concurrent executions for AWS Lambda, which also cannot be reserved for individual lambdas.
 The respective Terraform configuration is commented out, and the policy gives a warning.
+
+### Web Application Firewall (WAF)
+
+The WAF pointed out by GAP-08 is not implemented.
+Access logging and throttling are.
+
+AWS WAF version 2, which the workload already uses, only supports REST APIs, not HTTP APIs like the workload.
+Workarounds are possible but go beyond the remit of a GRC engineer (e.g. a CloudFront proxy, switching to a REST API, or downgrading the WAF version).
+Support from the application team or a cloud security engineer would be needed.

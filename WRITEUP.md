@@ -91,6 +91,7 @@ SOC 2 is used as the primary framework, for these reasons:
     - [x] Evidence link in OSCAL
     - [x] Status update in OSCAL
     - [x] Status update in writeup
+- [ ] Implement CloudTrail
 - [ ] Gap 8: API Gateway
     - [ ] Policy defined
     - [ ] Policy tested (passing and failing tests)
@@ -102,9 +103,12 @@ SOC 2 is used as the primary framework, for these reasons:
     - [ ] Status update in OSCAL
     - [ ] Status update in writeup
 - [ ] Remove gap comments
+- [ ] Use Terraform addresses for references in OSCAL
 - [ ] Reenable tfsec errors
+- [ ] Add reflection to writeup
 - [ ] Finish writeup
 - [ ] Update readme
+- [ ] Open green and red pull requests
 - [ ] Double-check against submission checklist
 
 ## Control coverage

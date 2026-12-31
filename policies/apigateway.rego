@@ -13,20 +13,6 @@ import data.util.resources
 import future.keywords.not
 import rego.v1
 
-# plan_pass.planned_values.root_module.resources := [
-# 	{
-# 		"address": "aws_apigatewayv2_stage.default",
-# 		"type": "aws_apigatewayv2_stage",
-# 		"values": {
-# 			"access_log_settings": [
-# 				{
-# 					"format": "{\"httpMethod\":\"$context.httpMethod\",\"integrationErrorMessage\":\"$context.integrationErrorMessage\",\"protocol\":\"$context.protocol\",\"requestId\":\"$context.requestId\",\"requestTime\":\"$context.requestTime\",\"resourcePath\":\"$context.resourcePath\",\"responseLength\":\"$context.responseLength\",\"routeKey\":\"$context.routeKey\",\"sourceIp\":\"$context.identity.sourceIp\",\"status\":\"$context.status\"}"
-# 				}
-# 			],
-# 		}
-# 	}
-# ]
-
 deny contains msg if {
 	some stage in resources.aws_apigatewayv2_stage
 	not {

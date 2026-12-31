@@ -155,8 +155,11 @@ jobs:
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: grc-evidence-${{ github.run_id }}
-          path:
+          path: |
             evidence
+            evidence-*.tar.gz
+            evidence-*.tar.gz.sha256
+            evidence-*.tar.gz.sig.bundle
           retention-days: 90
 
       - name: Comment on PR

@@ -58,6 +58,8 @@ bash scripts/verify-evidence.sh <run_id> --vault acme-health-intake-evidence-vau
 
 If it says `CHAIN INTACT`, the evidence checks out.
 
+Without access to the AWS account, download the `grc-evidence-<run_id>` artifact from the run (kept for 90 days) and check the hash and signature in its folder. Object Lock retention can only be checked with AWS access.
+
 ### 5. Verify the documentation in OSCAL
 
 Open `oscal/components/component-definition.json` and verify that the components match the deployment.

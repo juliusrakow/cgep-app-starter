@@ -1,6 +1,6 @@
 # METADATA
 # title: IAM role policies are narrow
-# description: "IAM role policies specifiy the needed actions invididually. Policies do not contain blanket allows for all actions of a service."
+# description: "IAM role policies specify the needed actions individually. Policies do not contain blanket allows for all actions of a service."
 # custom:
 #   control_id: cc6.3
 #   framework: soc2
@@ -25,7 +25,7 @@ deny contains msg if {
 	contains(action, "*")
 
 	msg := sprintf(
-		"Control CC6.3: aws_iam_role_policy `%s` contains blanket allows for all actions of a service. Remediation: Specifiy the needed actions invididually.",
+		"Control CC6.3: aws_iam_role_policy `%s` contains blanket allows for all actions of a service. Remediation: Specify the needed actions individually.",
 		[policy.address],
 	)
 }

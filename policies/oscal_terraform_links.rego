@@ -11,6 +11,7 @@ package compliance.oscal_terraform_links
 
 import data.util.all_resources
 import data.util.oscal
+
 import future.keywords.not
 import rego.v1
 

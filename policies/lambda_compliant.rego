@@ -23,7 +23,7 @@ deny contains msg if {
 		count(vpc.subnet_ids) > 0
 	}
 	msg := sprintf(
-		"Control CC6.6, CC7.2: aws_s3_lambda `%s` has no or empty vpc_config. Remediation: Enable vpc_config for this lambda.",
+		"Control CC6.6: aws_lambda_function `%s` has no or empty vpc_config. Remediation: Enable vpc_config for this lambda.",
 		[lambda.address],
 	)
 }
@@ -34,7 +34,7 @@ warn contains msg if {
 	some lambda in resources.aws_lambda_function
 	not lambda.values.reserved_concurrent_executions > 0
 	msg := sprintf(
-		"Control CC6.6, CC7.2: aws_s3_lambda `%s` has no or zero reserved_concurrent_executions. Remediation: Set reserved_concurrent_executions for this lambda.",
+		"Control CC7.2: aws_lambda_function `%s` has no or zero reserved_concurrent_executions. Remediation: Set reserved_concurrent_executions for this lambda.",
 		[lambda.address],
 	)
 }
@@ -47,7 +47,7 @@ deny contains msg if {
 		config.mode == "Active"
 	}
 	msg := sprintf(
-		"Control CC6.6, CC7.2: aws_s3_lambda `%s` has no tracing. Remediation: Enable tracing for this lambda.",
+		"Control CC7.2: aws_lambda_function `%s` has no tracing. Remediation: Enable tracing for this lambda.",
 		[lambda.address],
 	)
 }
@@ -60,7 +60,7 @@ deny contains msg if {
 		config.target_arn != ""
 	}
 	msg := sprintf(
-		"Control CC6.6, CC7.2: aws_s3_lambda `%s` has no dead_letter_config. Remediation: Set dead_letter_config for this lambda.",
+		"Control CC7.2: aws_lambda_function `%s` has no dead_letter_config. Remediation: Set dead_letter_config for this lambda.",
 		[lambda.address],
 	)
 }

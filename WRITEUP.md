@@ -122,7 +122,8 @@ The following gaps were identified in the past. Here is their status and where t
 | GAP-03 | S3 uploads bucket has no policy denying non-TLS requests (no `aws:SecureTransport` deny). | `aws_s3_bucket.uploads` | CC6.7 *Data transmission protected* | closed | `modules/bucket/main.tf`, `s3_https.rego` |
 | GAP-04 | S3 uploads bucket has no versioning. PHI overwrites are unrecoverable. | `aws_s3_bucket.uploads` | A1.2 *Environmental threats managed; backups tested* | closed | `modules/bucket/main.tf`, `s3_versioning.rego` |
 | GAP-05 | Lambda runs in the default Lambda environment, not in the VPC the starter provisions. | `aws_lambda_function.intake` | CC6.6 *Logical access restricted from threats* | closed | `main.tf`, `lambda_compliant.rego` |
-| GAP-06 | No reserved concurrency, no DLQ, no X-Ray. | `aws_lambda_function.intake` | CC7.2 *Monitoring for security events* | closed | `main.tf`, `lambda_compliant.rego` |
+| GAP-06a | No DLQ, no X-Ray. | `aws_lambda_function.intake` | CC7.2 *Monitoring for security events* | closed | `main.tf`, `lambda_compliant.rego` |
+| GAP-06b | No reserved concurrency. | `aws_lambda_function.intake` | CC7.2 *Monitoring for security events* | open (see below) | `main.tf`, `lambda_compliant.rego` |
 | GAP-07 | Lambda IAM role has `dynamodb:*` and `s3:*` on the workload resources. Wildly over-broad. | `aws_iam_role_policy.lambda_inline` | CC6.3 *Termination / role change access removal* | closed | `main.tf#aws_iam_role_policy.lambda_inline`, `iam_role_policy_narrow.rego` |
 | GAP-08a | API Gateway has no access logging, no throttling. | `aws_apigatewayv2_stage.default` | CC7.2 *Monitoring for security events* | closed | `main.tf#aws_apigatewayv2_stage.default`, `apigateway.rego` |
 | GAP-08b | API Gateway has no WAF. | `aws_apigatewayv2_stage.default` | CC7.2 *Monitoring for security events* | open | — |

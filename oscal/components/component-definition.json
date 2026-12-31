@@ -255,6 +255,16 @@
                     "text": "Signed pipeline bundle containing terraform plan.json."
                   }
                 ]
+              },
+              {
+                "uuid": "92fd6bc2-67b5-44b4-a15c-8d97d064fac7",
+                "control-id": "cc7-2",
+                "description": "Concurrency limiting is not currently implemented for AWS Lambdas.",
+                "props": [
+                  { "name": "implementation-status", "value": "partial" },
+                  { "name": "terraform-resource", "value": "aws_lambda_function.intake" },
+                  { "name": "policy", "value": "lambda_compliant.rego" }
+                ]
               }
             ]
           }

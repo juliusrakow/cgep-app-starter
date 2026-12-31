@@ -12,6 +12,7 @@ package compliance.oscal_terraform_links
 import data.util.all_resources
 import data.util.oscal
 import rego.v1
+import future.keywords.not
 
 references contains {"type": "Component", "uuid": component.uuid, "value": prop.value} if {
 	some component in oscal["component-definition"].components
@@ -27,9 +28,15 @@ references contains {"type": "Implemented requirement", "uuid": control.uuid, "v
 	prop.name == "terraform-resource"
 }
 
+# Strip off count/loop indices
+base_address(address) := split(address, "[")[0]
+
 warn contains msg if {
 	some reference in references
-	not reference.value in {resource.address | some resource in all_resources}
+	not {
+		some resource in all_resources
+		base_address(resource.address) == reference.value
+	}
 
 	msg := sprintf(
 		"%s %s: prop \"terraform-resource\" does not resolve to a Terraform resource. Remediation: Use the prop to reference a Terraform resource or remove.",
@@ -39,7 +46,7 @@ warn contains msg if {
 
 warn contains msg if {
 	some resource in all_resources
-	not resource.address in {reference.value | some reference in references}
+	not base_address(resource.address) in {reference.value | some reference in references}
 
 	msg := sprintf(
 		"Terraform resource %s: not referenced in OSCAL. Remediation: Document the resource in an OSCAL component.",

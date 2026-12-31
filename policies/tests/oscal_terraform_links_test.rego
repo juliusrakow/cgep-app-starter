@@ -37,7 +37,10 @@ oscal_pass["component-definition"] := {
 
 plan_pass.planned_values.root_module.resources := [
 	{
-		"address": "aws_dynamodb_table.table1",
+		"address": "aws_dynamodb_table.table1[0]",
+	},
+	{
+		"address": "aws_dynamodb_table.table1[\"arn\"]",
 	},
 	{
 		"address": "aws_dynamodb_table.table2",

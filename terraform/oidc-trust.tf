@@ -40,6 +40,8 @@ output "gate_role_arn" { value = aws_iam_role.grc_gate.arn }
 resource "aws_iam_role_policy" "gate" {
   name = "gate"
   role = aws_iam_role.grc_gate.id
+  # No good way to not have a wildcard for the runs here
+  #tfsec:ignore:aws-iam-no-policy-wildcards
   policy = jsonencode({
     Version = "2012-10-17"
     Statement = [

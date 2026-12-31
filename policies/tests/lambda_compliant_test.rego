@@ -1,6 +1,7 @@
 package compliance.lambda_compliant_test
 
 import data.compliance.lambda_compliant
+import data.util.terraform
 import rego.v1
 
 plan_pass := {
@@ -39,7 +40,7 @@ plan_pass := {
 	},
 }
 
-test_pass if count(lambda_compliant.deny) == 0 with input as plan_pass
+test_pass if count(lambda_compliant.deny) == 0 with terraform as plan_pass
 
 plan_fail_no_vpc_config := {
 	"planned_values": {
@@ -67,7 +68,7 @@ plan_fail_no_vpc_config := {
 	},
 }
 
-test_fail_vpc_no_config if some msg in lambda_compliant.deny with input as plan_fail_no_vpc_config
+test_fail_vpc_no_config if some msg in lambda_compliant.deny with terraform as plan_fail_no_vpc_config
 
 plan_fail_vpc_config_empty := {
 	"planned_values": {
@@ -102,7 +103,7 @@ plan_fail_vpc_config_empty := {
 	},
 }
 
-test_fail_vpc_config_empty if some msg in lambda_compliant.deny with input as plan_fail_vpc_config_empty
+test_fail_vpc_config_empty if some msg in lambda_compliant.deny with terraform as plan_fail_vpc_config_empty
 
 plan_fail_no_reserved_concurrent_executions := {
 	"planned_values": {
@@ -140,7 +141,7 @@ plan_fail_no_reserved_concurrent_executions := {
 }
 
 # Stays as warn because of account limitations. See WRITEUP.md for details.
-test_fail_no_reserved_concurrent_executions if some msg in lambda_compliant.warn with input as plan_fail_no_reserved_concurrent_executions
+test_fail_no_reserved_concurrent_executions if some msg in lambda_compliant.warn with terraform as plan_fail_no_reserved_concurrent_executions
 
 plan_fail_no_dlq := {
 	"planned_values": {
@@ -173,7 +174,7 @@ plan_fail_no_dlq := {
 	},
 }
 
-test_fail_no_dlq if some msg in lambda_compliant.deny with input as plan_fail_no_dlq
+test_fail_no_dlq if some msg in lambda_compliant.deny with terraform as plan_fail_no_dlq
 
 plan_fail_no_tracing := {
 	"planned_values": {
@@ -210,4 +211,4 @@ plan_fail_no_tracing := {
 	},
 }
 
-test_fail_no_tracing if some msg in lambda_compliant.deny with input as plan_fail_no_tracing
+test_fail_no_tracing if some msg in lambda_compliant.deny with terraform as plan_fail_no_tracing

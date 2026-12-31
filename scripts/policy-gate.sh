@@ -1,22 +1,13 @@
 #!/usr/bin/env bash
 # scripts/policy-gate.sh
-# Usage: policy-gate.sh --workspace <path> [--policy <dir>]
+# Usage: policy-gate.sh
 # Requires a saved tfplan inside the workspace (from terraform plan -out=tfplan).
 set -euo pipefail
 
 POLICY_DIR="policies"
-WORKSPACE=""
+WORKSPACE="terraform"
 EVIDENCE_DIR="evidence"
 
-while [[ $# -gt 0 ]]; do
-  case "$1" in
-    --workspace) WORKSPACE="$2"; shift 2 ;;
-    --policy)    POLICY_DIR="$2"; shift 2 ;;
-    *) echo "Unknown arg: $1" >&2; exit 2 ;;
-  esac
-done
-
-[[ -z "$WORKSPACE" ]] && { echo "Usage: $0 --workspace <path>" >&2; exit 2; }
 mkdir -p "$EVIDENCE_DIR"
 
 # Write plan.json next to tfplan. Use -chdir so a relative WORKSPACE path
@@ -27,7 +18,7 @@ EXIT=0
 {
   # Capture JSON even when conftest exits non-zero; use that exit code for the gate.
   set +e
-  OUT=$(conftest test --policy "$POLICY_DIR" --all-namespaces --output=json "$WORKSPACE/plan.json")
+  OUT=$(conftest test --policy "$POLICY_DIR" --all-namespaces --combine "$WORKSPACE/plan.json" oscal/components/component-definition.json --output=json)
   STATUS=$?
   set -e
   [[ $STATUS -eq 0 ]] || EXIT=1

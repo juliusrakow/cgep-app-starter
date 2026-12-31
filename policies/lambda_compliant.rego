@@ -10,6 +10,7 @@
 package compliance.lambda_compliant
 
 import data.util.resources
+
 import future.keywords.not
 import rego.v1
 

@@ -73,7 +73,7 @@ jobs:
           {
             # Capture JSON even when conftest exits non-zero; use that exit code for the gate.
             set +e
-            OUT=$(conftest test --policy policies --all-namespaces --output=json "$TF_WORKING_DIR/plan.json")
+            OUT=$(conftest test --policy policies --all-namespaces --combine terraform/plan.json oscal/components/component-definition.json --output=json)
             STATUS=$?
             set -e
             [[ $STATUS -eq 0 ]] || EXIT=1

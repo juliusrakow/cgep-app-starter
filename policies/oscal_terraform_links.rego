@@ -10,16 +10,17 @@
 package compliance.oscal_terraform_links
 
 import data.util.all_resources
+import data.util.oscal
 import rego.v1
 
 references contains {"type": "Component", "uuid": component.uuid, "value": prop.value} if {
-	some component in input.oscal["component-definition"].components
+	some component in oscal["component-definition"].components
 	some prop in component.props
 	prop.name == "terraform-resource"
 }
 
 references contains {"type": "Implemented requirement", "uuid": control.uuid, "value": prop.value} if {
-	some component in input.oscal["component-definition"].components
+	some component in oscal["component-definition"].components
 	some ci in component["control-implementations"]
 	some control in ci["implemented-requirements"]
 	some prop in control.props

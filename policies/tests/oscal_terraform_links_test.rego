@@ -47,7 +47,7 @@ plan_pass.planned_values.root_module.resources := [
 	},
 ]
 
-test_pass if count(oscal_terraform_links.warn) == 0 with oscal as oscal_pass with terraform as plan_pass
+test_pass if count(oscal_terraform_links.deny) == 0 with oscal as oscal_pass with terraform as plan_pass
 
 plan_fail_component_prop_invalid.planned_values.root_module.resources := [
 	{
@@ -55,7 +55,7 @@ plan_fail_component_prop_invalid.planned_values.root_module.resources := [
 	},
 ]
 
-test_fail_component_prop_invalid if some msg in oscal_terraform_links.warn with oscal as oscal_pass with terraform as plan_fail_component_prop_invalid
+test_fail_component_prop_invalid if some msg in oscal_terraform_links.deny with oscal as oscal_pass with terraform as plan_fail_component_prop_invalid
 
 plan_fail_implementation_prop_invalid.planned_values.root_module.resources := [
 	{
@@ -63,7 +63,7 @@ plan_fail_implementation_prop_invalid.planned_values.root_module.resources := [
 	},
 ]
 
-test_fail_implementation_prop_invalid if some msg in oscal_terraform_links.warn with oscal as oscal_pass with terraform as plan_fail_implementation_prop_invalid
+test_fail_implementation_prop_invalid if some msg in oscal_terraform_links.deny with oscal as oscal_pass with terraform as plan_fail_implementation_prop_invalid
 
 plan_fail_resource_not_referenced.planned_values.root_module.resources := [
 	{
@@ -77,4 +77,4 @@ plan_fail_resource_not_referenced.planned_values.root_module.resources := [
 	},
 ]
 
-test_fail_resource_not_referenced if some msg in oscal_terraform_links.warn with oscal as oscal_pass with terraform as plan_fail_resource_not_referenced
+test_fail_resource_not_referenced if some msg in oscal_terraform_links.deny with oscal as oscal_pass with terraform as plan_fail_resource_not_referenced

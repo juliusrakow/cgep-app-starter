@@ -31,7 +31,7 @@ references contains {"type": "Implemented requirement", "uuid": control.uuid, "v
 # Strip off count/loop indices
 base_address(address) := split(address, "[")[0]
 
-warn contains msg if {
+deny contains msg if {
 	some reference in references
 	not {
 		some resource in all_resources
@@ -44,7 +44,7 @@ warn contains msg if {
 	)
 }
 
-warn contains msg if {
+deny contains msg if {
 	some resource in all_resources
 	not base_address(resource.address) in {reference.value | some reference in references}
 

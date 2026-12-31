@@ -22,6 +22,16 @@
         "description": "`aws_vpc.main`, `aws_subnet.public`, ``aws_subnet.private in `main.tf`",
         "responsible-roles": [
           { "role-id": "provider", "party-uuids": ["5b89d5ee-91e3-4d63-9d45-9995956648e3"] }
+        ],
+        "props": [
+          { "name": "terraform-resource", "value": "aws_vpc.main" },
+          { "name": "terraform-resource", "value": "aws_subnet.public" },
+          { "name": "terraform-resource", "value": "aws_subnet.private" },
+          { "name": "terraform-resource", "value": "aws_route_table.private" },
+          { "name": "terraform-resource", "value": "aws_route_table_association.private" },
+          { "name": "terraform-resource", "value": "aws_security_group.intake" },
+          { "name": "terraform-resource", "value": "aws_vpc_security_group_egress_rule.intake" },
+          { "name": "terraform-resource", "value": "aws_vpc_endpoint.gateway" }
         ]
       },
       {
@@ -31,6 +41,11 @@
         "description": "`aws_internet_gateway.main`, `aws_route_table.public`, `aws_route_table_association.public` in `main.tf`",
         "responsible-roles": [
           { "role-id": "provider", "party-uuids": ["5b89d5ee-91e3-4d63-9d45-9995956648e3"] }
+        ],
+        "props": [
+          { "name": "terraform-resource", "value": "aws_internet_gateway.main" },
+          { "name": "terraform-resource", "value": "aws_route_table.public" },
+          { "name": "terraform-resource", "value": "aws_route_table_association.public" }
         ]
       },
       {
@@ -40,6 +55,9 @@
         "description": "`aws_dynamodb_table.intake` in `main.tf`",
         "responsible-roles": [
           { "role-id": "provider", "party-uuids": ["5b89d5ee-91e3-4d63-9d45-9995956648e3"] }
+        ],
+        "props": [
+          { "name": "terraform-resource", "value": "aws_dynamodb_table.intake" }
         ],
         "control-implementations": [
           {
@@ -53,7 +71,7 @@
                 "description": "Table is encrypted with a customer-managed key. Encryption is checked with a policy.",
                 "props": [
                   { "name": "implementation-status", "value": "implemented" },
-                  { "name": "terraform-resource", "value": "main.tf" },
+                  { "name": "terraform-resource", "value": "aws_dynamodb_table.intake" },
                   { "name": "policy", "value": "dynamo_kms.rego" }
                 ],
                 "links": [
@@ -76,6 +94,13 @@
         "responsible-roles": [
           { "role-id": "provider", "party-uuids": ["5b89d5ee-91e3-4d63-9d45-9995956648e3"] }
         ],
+        "props": [
+          { "name": "terraform-resource", "value": "module.uploads.aws_s3_bucket.main" },
+          { "name": "terraform-resource", "value": "module.uploads.aws_s3_bucket_policy.main" },
+          { "name": "terraform-resource", "value": "module.uploads.aws_s3_bucket_public_access_block.main" },
+          { "name": "terraform-resource", "value": "module.uploads.aws_s3_bucket_server_side_encryption_configuration.main" },
+          { "name": "terraform-resource", "value": "module.uploads.aws_s3_bucket_versioning.main" }
+        ],
         "control-implementations": [
           {
             "uuid": "e3593c28-f9b6-4e62-8ad9-128f7ec019b6",
@@ -88,7 +113,7 @@
                 "description": "Bucket is encrypted with a customer-managed key. Encryption is checked with a policy.",
                 "props": [
                   { "name": "implementation-status", "value": "implemented" },
-                  { "name": "terraform-resource", "value": "aws_s3_bucket_server_side_encryption_configuration.primary" },
+                  { "name": "terraform-resource", "value": "module.uploads.aws_s3_bucket_server_side_encryption_configuration.main" },
                   { "name": "policy", "value": "s3_kms.rego" }
                 ],
                 "links": [
@@ -105,7 +130,7 @@
                 "description": "S3 buckets deny requests with insecure transport. Configuration is checked with a policy.",
                 "props": [
                   { "name": "implementation-status", "value": "implemented" },
-                  { "name": "terraform-resource", "value": "modules/bucket/main.tf#aws_s3_bucket_policy.main" },
+                  { "name": "terraform-resource", "value": "module.uploads.aws_s3_bucket_policy.main" },
                   { "name": "policy", "value": "s3_https.rego" }
                 ],
                 "links": [
@@ -122,7 +147,7 @@
                 "description": "S3 buckets versioning is enabled. Configuration is checked with a policy.",
                 "props": [
                   { "name": "implementation-status", "value": "implemented" },
-                  { "name": "terraform-resource", "value": "modules/bucket/main.tf#aws_s3_bucket_versioning.main" },
+                  { "name": "terraform-resource", "value": "module.uploads.aws_s3_bucket_versioning.main" },
                   { "name": "policy", "value": "s3_versioning.rego" }
                 ],
                 "links": [
@@ -144,6 +169,13 @@
         "description": "`aws_iam_role.lambda`, `aws_iam_role_policy_attachment.lambda_basic`, `aws_iam_role_policy.lambda_inline` in `main.tf`",
         "responsible-roles": [
           { "role-id": "provider", "party-uuids": ["5b89d5ee-91e3-4d63-9d45-9995956648e3"] }
+        ],
+        "props": [
+          { "name": "terraform-resource", "value": "aws_iam_role.lambda" },
+          { "name": "terraform-resource", "value": "aws_iam_role_policy_attachment.lambda_basic" },
+          { "name": "terraform-resource", "value": "aws_iam_role_policy_attachment.lambda_vpc" },
+          { "name": "terraform-resource", "value": "aws_iam_role_policy.lambda_inline" },
+          { "name": "terraform-resource", "value": "aws_iam_role_policy.lambda_dlq" }
         ],
         "control-implementations": [
           {
@@ -180,6 +212,10 @@
         "responsible-roles": [
           { "role-id": "provider", "party-uuids": ["5b89d5ee-91e3-4d63-9d45-9995956648e3"] }
         ],
+        "props": [
+          { "name": "terraform-resource", "value": "aws_lambda_function.intake" },
+          { "name": "terraform-resource", "value": "aws_sqs_queue.lambda_dlq" }
+        ],
         "control-implementations": [
           {
             "uuid": "b0fed95c-7fd6-4bcc-809d-0753d00b3ede",
@@ -192,7 +228,7 @@
                 "description": "Lambda functions are isolated in a private subnet with controlled ingress. Configuration is checked with a policy.",
                 "props": [
                   { "name": "implementation-status", "value": "implemented" },
-                  { "name": "terraform-resource", "value": "main.tf#aws_lambda_function" },
+                  { "name": "terraform-resource", "value": "aws_lambda_function.intake" },
                   { "name": "policy", "value": "lambda_compliant.rego" }
                 ],
                 "links": [
@@ -209,7 +245,7 @@
                 "description": "Every AWS Lambda has a dead-letter queue, limited concurrency, and x-ray tracing.",
                 "props": [
                   { "name": "implementation-status", "value": "implemented" },
-                  { "name": "terraform-resource", "value": "main.tf#aws_lambda_function" },
+                  { "name": "terraform-resource", "value": "aws_lambda_function.intake" },
                   { "name": "policy", "value": "lambda_compliant.rego" }
                 ],
                 "links": [
@@ -231,6 +267,66 @@
         "description": "`aws_apigatewayv2_api.intake`, `aws_apigatewayv2_integration.lambda`, `aws_apigatewayv2_route.intake`, `aws_apigatewayv2_stage.default`, `aws_lambda_permission.apigw` in `main.tf`",
         "responsible-roles": [
           { "role-id": "provider", "party-uuids": ["5b89d5ee-91e3-4d63-9d45-9995956648e3"] }
+        ],
+        "props": [
+          { "name": "terraform-resource", "value": "aws_apigatewayv2_api.intake" },
+          { "name": "terraform-resource", "value": "aws_apigatewayv2_integration.lambda" },
+          { "name": "terraform-resource", "value": "aws_apigatewayv2_route.intake" },
+          { "name": "terraform-resource", "value": "aws_apigatewayv2_stage.default" },
+          { "name": "terraform-resource", "value": "aws_lambda_permission.apigw" }
+        ]
+      },
+      {
+        "uuid": "ba3a208c-9f40-4307-b0a4-22d1b4147b36",
+        "type": "software",
+        "title": "Security baseline",
+        "description": "Resources for security baseline.",
+        "responsible-roles": [
+          { "role-id": "provider", "party-uuids": ["5b89d5ee-91e3-4d63-9d45-9995956648e3"] }
+        ],
+        "props": [
+          { "name": "terraform-resource", "value": "aws_kms_key.main" },
+          { "name": "terraform-resource", "value": "module.vault.aws_s3_bucket.main" },
+          { "name": "terraform-resource", "value": "module.vault.aws_s3_bucket_object_lock_configuration.main" },
+          { "name": "terraform-resource", "value": "module.vault.aws_s3_bucket_policy.main" },
+          { "name": "terraform-resource", "value": "module.vault.aws_s3_bucket_public_access_block.main" },
+          { "name": "terraform-resource", "value": "module.vault.aws_s3_bucket_server_side_encryption_configuration.main" },
+          { "name": "terraform-resource", "value": "module.vault.aws_s3_bucket_versioning.main" }
+        ]
+      },
+      {
+        "uuid": "f6acfa9d-458b-4164-b2d6-be99f8d0db97",
+        "type": "permission",
+        "title": "CI/CD pipeline access",
+        "description": "GitHub OIDC provider and the gate and apply roles in `oidc-trust.tf`",
+        "responsible-roles": [
+          { "role-id": "provider", "party-uuids": ["5b89d5ee-91e3-4d63-9d45-9995956648e3"] }
+        ],
+        "props": [
+          { "name": "terraform-resource", "value": "aws_iam_openid_connect_provider.github" },
+          { "name": "terraform-resource", "value": "aws_iam_role.grc_gate" },
+          { "name": "terraform-resource", "value": "aws_iam_role_policy_attachment.readonly" },
+          { "name": "terraform-resource", "value": "aws_iam_role_policy.gate" },
+          { "name": "terraform-resource", "value": "aws_iam_role.grc_apply" },
+          { "name": "terraform-resource", "value": "aws_iam_role_policy_attachment.apply" },
+          { "name": "terraform-resource", "value": "aws_iam_role_policy.pipeline" }
+        ]
+      },
+      {
+        "uuid": "d74c1abf-7fd7-412a-8be1-905c8f147f8c",
+        "type": "software",
+        "title": "Terraform basics",
+        "description": "Terraform infrastructure",
+        "responsible-roles": [
+          { "role-id": "provider", "party-uuids": ["5b89d5ee-91e3-4d63-9d45-9995956648e3"] }
+        ],
+        "props": [
+          { "name": "terraform-resource", "value": "module.tfstate.aws_s3_bucket.main" },
+          { "name": "terraform-resource", "value": "module.tfstate.aws_s3_bucket_policy.main" },
+          { "name": "terraform-resource", "value": "module.tfstate.aws_s3_bucket_public_access_block.main" },
+          { "name": "terraform-resource", "value": "module.tfstate.aws_s3_bucket_server_side_encryption_configuration.main" },
+          { "name": "terraform-resource", "value": "module.tfstate.aws_s3_bucket_versioning.main" },
+          { "name": "terraform-resource", "value": "random_id.suffix" }
         ]
       }
     ]

@@ -91,8 +91,8 @@ jobs:
         id: tfsec
         if: always()
         run: |
-          # TODO: enforce
           tfsec "$TF_WORKING_DIR" --format sarif --out evidence/tfsec.sarif || true
+          tfsec "$TF_WORKING_DIR" --minimum-severity HIGH
 
       - name: Copy plan into evidence
         if: always()
